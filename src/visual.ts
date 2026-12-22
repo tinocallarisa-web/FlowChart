@@ -129,7 +129,11 @@ const MARGIN = 24;
 const NODE_MIN_WIDTH = 100;
 const NODE_H_PADDING = 24;
 const IMAGE_SIZE = 24;
-const IMAGE_PADDING = 8;
+/** Margen de la imagen al borde izquierdo del nodo (1.3: 4 → 10 px) y hueco hasta el texto. */
+const IMAGE_MARGIN = 10;
+const IMAGE_PADDING = IMAGE_MARGIN + 6;
+/** Separación entre el nombre del nodo y su valor (1.3: 4 → 7 px). */
+const LABEL_GAP = 7;
 const LEVEL_PALETTE = ["#2B6CB0", "#3E9C5B", "#D9A441", "#8E5FC4", "#C9524A", "#0E9AA7"];
 
 /**
@@ -1579,7 +1583,7 @@ export class Visual implements IVisual {
             const imageOffset = n.image ? imageSize + IMAGE_PADDING : 0;
             const labelCenterX = imageOffset + (n.width - imageOffset) / 2;
             // Nombre y valor como un bloque centrado: el mismo margen arriba y abajo (antes el valor iba pegado al borde).
-            const bloque = hasBadge ? fontSize + 4 + badgeFontSize : fontSize;
+            const bloque = hasBadge ? fontSize + LABEL_GAP + badgeFontSize : fontSize;
             const arribaBloque = (n.height - bloque) / 2;
             const labelY = hasBadge ? arribaBloque + fontSize / 2 : n.height / 2;
             const badgeEls: SVGElement[] = [];
@@ -1593,7 +1597,7 @@ export class Visual implements IVisual {
                 const badgeText = isKpi
                     ? `${valueText}  ${isUp ? "▲" : "▼"} ${formatPercent(this.host, Math.abs(variancePct) / 100, 1)}`
                     : valueText;
-                const badgeY = arribaBloque + fontSize + 4 + badgeFontSize / 2;
+                const badgeY = arribaBloque + fontSize + LABEL_GAP + badgeFontSize / 2;
                 const kpiColor = isUp ? kpiUpColor : kpiDownColor;
                 const pillFill = isKpi ? this.hexToRgba(kpiColor, 0.85) : this.hexToRgba(badgeBackgroundColor, badgeBackgroundOpacity);
                 const showPill = isKpi || badgeBackgroundOpacity > 0;
@@ -1649,7 +1653,7 @@ export class Visual implements IVisual {
             if (n.image) {
                 // Fondo opcional detrás de la imagen (Nodos → Fondo de la imagen) y forma: un icono transparente o oscuro
                 // se lee igual sobre cualquier color de nodo. Con "Círculo" la imagen también se recorta en círculo.
-                const ix = 4, iy = (n.height - imageSize) / 2;
+                const ix = IMAGE_MARGIN, iy = (n.height - imageSize) / 2;
                 const forma = String(this.formattingSettings?.nodeCard?.imageShape?.value?.value ?? "rounded");
                 const radio = forma === "circle" ? imageSize / 2 : forma === "rounded" ? Math.round(imageSize * 0.22) : 0;
                 if (this.formattingSettings?.nodeCard?.imageBackground?.value) {

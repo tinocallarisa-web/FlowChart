@@ -48,7 +48,7 @@ def filas(nombre):
     return list(csv.DictReader(io.open(os.path.join(ROOT, nombre), encoding="utf-8-sig")))
 
 
-def dataview(rows, niveles=("Level1", "Level2", "Level3", "Level4"), valor="Litros", swim=None, objects=None):
+def dataview(rows, niveles=("Level1", "Level2", "Level3", "Level4"), valor="Litros", swim=None, objects=None, imagenes=False):
     cols, idx = [], 0
     def col(name, roles, measure=False, fmt=None):
         nonlocal idx
@@ -58,10 +58,13 @@ def dataview(rows, niveles=("Level1", "Level2", "Level3", "Level4"), valor="Litr
     for n in niveles: col(n, {"levels": True})
     col(valor, {"value": True}, True, "#,0")
     if swim: col(swim, {"swimlane": True})
+    if imagenes:
+        for n in niveles: col(n + "Image", {"levelImages": True}, True)
     data = []
     for r in rows:
         fila = [r[n] for n in niveles] + [float(r[valor])]
         if swim: fila.append(r[swim])
+        if imagenes: fila += [r[n + "Image"] for n in niveles]
         data.append(fila)
     return {"metadata": {"columns": cols, "objects": objects or {}}, "table": {"columns": cols, "rows": data}}
 
@@ -112,6 +115,7 @@ async def main():
         ("14_ar", dataview(S, objects={"style": {"template": "signal"}}), 1100, 560, {"loc": "ar-SA"}),
         ("15_ja", dataview(S), 1100, 560, {"loc": "ja-JP"}),
         ("16_ru", dataview(S, objects={"style": {"template": "terrace"}}), 1100, 560, {"loc": "ru-RU"}),
+        ("17_imagenes_vertical", dataview(S, imagenes=True, objects={"style": {"guide": False}, "layoutSettings": {"direction": "vertical"}}), 1300, 660, {}),
         ("13_copy_format", dataview(S, objects={"style": {"copyFormat": True}}), 1100, 560, {}),
     ]
     if "--free" in sys.argv:
