@@ -221,12 +221,12 @@
 <div class="wrap">
 
 <h1>Support &amp; Documentation</h1>
-<span class="verpill">Version 1.2.0.0 &middot; <a href="changelog.html">See what&rsquo;s new</a></span>
+<span class="verpill">Version 1.3.0.0 &middot; <a href="changelog.html">See what&rsquo;s new</a></span>
 <p>Flow Chart turns a set of ordered columns into a process diagram. Each column you drop into
 <strong>Levels</strong> becomes one stage of the flow, repeated values merge into shared branches, and the
 <strong>Value</strong> measure sets the weight of every node and link. Everything below is documented against
-version 1.2.0.0 of the visual. The visual follows the language of Power BI: English, Spanish, French,
-German, Italian, Portuguese (Brazil and Portugal), Dutch, Polish, Japanese, Simplified Chinese and Korean.</p>
+version 1.3.0.0 of the visual. The visual follows the language of Power BI in 44 languages, Arabic and
+Hebrew included.</p>
 
 <div class="cta">
   <a class="btn btn-primary" href="#quickstart">Get started</a>
@@ -318,14 +318,15 @@ German, Italian, Portuguese (Brazil and Portugal), Dutch, Polish, Japanese, Simp
 </table>
 
 <h2 id="format">Format Pane Reference</h2>
-<p>Nine cards, listed in the order they appear in the pane. Default values are given so you can always get
+<p>Ten cards, listed in the order they appear in the pane. Default values are given so you can always get
 back to the starting point.</p>
 
 <h3>Style template</h3>
 <table>
   <thead><tr><th>Setting</th><th>Default</th><th>Notes</th></tr></thead>
   <tbody>
-    <tr><td>Template</td><td>Default</td><td>Also Clean, Outline, Contrast, Compact and Minimal. A template only fills settings you have not changed yourself.</td></tr>
+    <tr><td>Template</td><td>Report theme</td><td><strong>Report theme</strong> takes the colours of the report theme. <strong>Classic</strong> is the look of earlier versions. Six collection styles &mdash; Boardroom, Ledger, Editorial, Signal, Aurora and Terrace &mdash; are Pro and match the other TCViz visuals. Clean, Outline, Contrast, Compact and Minimal are free. A template only fills settings you have not changed yourself.</td></tr>
+    <tr><td>Copy or paste format</td><td>Off</td><td>Opens a panel, while editing, with the formatting as text: copy it here and paste it into another Flow Chart, in this report or another one. Colours, fonts, sizes and layout travel; color rules and the value format do not.</td></tr>
     <tr><td>Show setup tips</td><td>On</td><td>The tips at the bottom of the visual, while editing only.</td></tr>
   </tbody>
 </table>
@@ -343,7 +344,7 @@ back to the starting point.</p>
     <tr><td>Toolbar size</td><td>12</td><td>Text size of the search box and buttons, 8 to 20.</td></tr>
     <tr><td>Minimap</td><td>On</td><td>Shown with more than 6 nodes in a visual of at least 360 &times; 240.</td></tr>
     <tr><td>Level headers</td><td>Off</td><td>The name of each Levels field above (or beside) its column of nodes.</td></tr>
-    <tr><td>Header size / color</td><td>11 / #4C566A</td><td></td></tr>
+    <tr><td>Header size / color</td><td>10 / #4C566A</td><td></td></tr>
     <tr><td>Background</td><td>Off</td><td>Paints the visual; the toolbar, legend and minimap take the same colour. Off, they are transparent.</td></tr>
     <tr><td>Background color</td><td>#FFFFFF</td><td></td></tr>
     <tr><td>Background grid</td><td>Off</td><td></td></tr>
@@ -358,13 +359,13 @@ back to the starting point.</p>
     <tr><td>Node width</td><td>140</td><td>Chip width in pixels.</td></tr>
     <tr><td>Node height</td><td>36</td><td>Chip height in pixels.</td></tr>
     <tr><td>Corner radius</td><td>6</td><td>0 for square chips.</td></tr>
-    <tr><td>Font family</td><td>Segoe UI</td><td>Also Arial, Calibri, Georgia, Consolas.</td></tr>
-    <tr><td>Label size</td><td>12</td><td>Node label size in points.</td></tr>
-    <tr><td>Text color</td><td>#FFFFFF</td><td>Label colour. Pair it with the node colours below.</td></tr>
+    <tr><td>Font family</td><td>Segoe UI</td><td>Any font of the Power BI font picker.</td></tr>
+    <tr><td>Label size</td><td>9</td><td>Node label size in points, as in Power BI&rsquo;s own visuals.</td></tr>
+    <tr><td>Text color</td><td>Automatic</td><td>Until you set it, the label turns white on dark fills and dark on light ones. Once set, your colour is always used.</td></tr>
     <tr><td>Step number</td><td>On</td><td>The level.order code at the top right of each node.</td></tr>
     <tr><td>Show value badge in chip</td><td>On</td><td>Off hides the number and leaves only the label.</td></tr>
-    <tr><td>Badge font / size</td><td>Segoe UI / 9</td><td>Badge typography, set independently of the label.</td></tr>
-    <tr><td>Badge text color</td><td>#FFFFFF</td><td></td></tr>
+    <tr><td>Badge font / size</td><td>Segoe UI / 8</td><td>Badge typography, set independently of the label.</td></tr>
+    <tr><td>Badge text color</td><td>Automatic</td><td>Follows the label until you set it.</td></tr>
     <tr><td>Badge background</td><td>#000000</td><td>Only visible once opacity is above zero.</td></tr>
     <tr><td>Badge background opacity %</td><td>0</td><td>Transparent by default, so the badge sits directly on the node colour.</td></tr>
     <tr><td>KPI up color</td><td>#3E9C5B</td><td>Applied when the value beats target.</td></tr>
@@ -426,7 +427,7 @@ back to the starting point.</p>
   <tbody>
     <tr><td>Show swimlane bands</td><td>On</td><td>Only has an effect when the Swimlane field well is filled.</td></tr>
     <tr><td>Label size</td><td>11</td><td></td></tr>
-    <tr><td>Label font</td><td>Segoe UI</td><td>Also Arial, Calibri, Georgia, Consolas.</td></tr>
+    <tr><td>Label font</td><td>Segoe UI</td><td>Any font of the Power BI font picker.</td></tr>
     <tr><td>Label color</td><td>#666666</td><td></td></tr>
     <tr><td>Band 1&ndash;4 colors</td><td>#2B6CB0, #3E9C5B, #D9A441, #8E5FC4</td><td>Cycled across the lanes.</td></tr>
     <tr><td>Band opacity %</td><td>6</td><td>Deliberately faint so bands read as background, not as data.</td></tr>
@@ -440,7 +441,7 @@ back to the starting point.</p>
     <tr><td>Show legend</td><td>On</td><td>Shown when nodes are coloured by level.</td></tr>
     <tr><td>Position</td><td>Bottom left</td><td>Also bottom right and top right. At the bottom it keeps its own space, so the diagram never sits under it.</td></tr>
     <tr><td>Use field names</td><td>On</td><td>The name of each Levels field instead of &ldquo;Level 1, 2, 3&rdquo;.</td></tr>
-    <tr><td>Text size / color</td><td>11 / #333333</td><td></td></tr>
+    <tr><td>Text size / color</td><td>9 / #333333</td><td></td></tr>
   </tbody>
 </table>
 
@@ -495,9 +496,23 @@ first and last step, Enter or Space selects, Escape clears the selection, and + 
 is always visible, and screen readers hear each step with its level, value and, with a Target, its variance.</p>
 
 <h3>High contrast</h3>
-<p>When Power BI is in a high-contrast theme the visual takes its colours from the host palette rather than the
-Format Pane. Because fill cannot carry meaning in that mode, emphasis is re-coded as border weight: the
+<p>When Windows is in a high-contrast theme the visual takes its colours from the host palette rather than the
+Format Pane. <em>Accessibility &rarr; High contrast &rarr; On</em> forces black on white without changing Windows. Because fill cannot carry meaning in that mode, emphasis is re-coded as border weight: the
 dominant path and the selected node are distinguished by thicker outlines, not by colour.</p>
+
+<h3>Accessibility card</h3>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>High contrast</td><td>Auto</td><td>Auto follows Windows; On draws black on white.</td></tr>
+    <tr><td>Keyboard focus color / width</td><td>#2B6CB0 / 2</td><td>The ring around the focused step.</td></tr>
+    <tr><td>Minimum text size</td><td>7</td><td>In points. No size setting goes below it. Fitting a large diagram into a small visual still scales the whole drawing, text included.</td></tr>
+  </tbody>
+</table>
+
+<h3>Small visuals</h3>
+<p>In a small visual the whole diagram is fitted, down to 40% of its size, instead of being cut; the toolbar,
+minimap and legend shrink with it. Text sizes are in points, like the rest of Power BI.</p>
 
 <h2 id="free-pro">Free vs Pro</h2>
 <table>
@@ -506,7 +521,7 @@ dominant path and the selected node are distinguished by thicker outlines, not b
     <tr><td>Nodes per diagram</td><td><strong>Every node, always</strong> (up to the rows Power BI sends the visual, 1,000 by default)</td><td>Every node, always</td></tr>
     <tr><td>Layout, links, legend, zoom, fit, minimap</td><td>Included</td><td>Included</td></tr>
     <tr><td>Cross-filtering, tooltips, keyboard, high contrast</td><td>Included</td><td>Included</td></tr>
-    <tr><td>12 languages, style templates, setup tips</td><td>Included</td><td>Included</td></tr>
+    <tr><td>44 languages, Report theme and the classic templates, copy or paste format, setup tips</td><td>Included</td><td>Included</td></tr>
     <tr><td>Link labels, level headers, grid, backgrounds, legend and toolbar options, on-canvas formatting</td><td>Included</td><td>Included</td></tr>
     <tr><td>Collapse &amp; expand branches</td><td>&mdash;</td><td>Included</td></tr>
     <tr><td>Node search</td><td>&mdash;</td><td>Included</td></tr>
@@ -516,6 +531,7 @@ dominant path and the selected node are distinguished by thicker outlines, not b
     <tr><td>KPI badge (Target)</td><td>&mdash;</td><td>Included</td></tr>
     <tr><td>Extra tooltip fields</td><td>&mdash;</td><td>Included</td></tr>
     <tr><td>Color rules</td><td>&mdash;</td><td>Included</td></tr>
+    <tr><td>Six collection styles (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace)</td><td>&mdash;</td><td>Included</td></tr>
   </tbody>
 </table>
 <p><strong>The free tier draws your whole diagram &mdash; every node, every link, in a published report too.</strong>
@@ -523,8 +539,8 @@ What Pro adds is the layer on top: the tools that only start to matter once a di
 glance, and the wells that turn it into an analysis.</p>
 <p>While you edit a report without a licence, a Pro feature you turn on is drawn <strong>working</strong> on the five
 largest nodes, two swimlanes and three variants, under a &ldquo;Pro preview&rdquo; watermark naming it, so you can see
-on your own data what you would be buying. Reading view draws
-the free result with no watermark, so a published report never uses a feature you have not paid for.</p>
+on your own data what you would be buying. A collection style is drawn in full under the same watermark. Reading view draws
+the free result (with Report theme) and no watermark, so a published report never uses a feature you have not paid for.</p>
 <p>Pro is licensed through Microsoft AppSource. The licence is checked with the official Power BI licensing API,
 asynchronously and off the rendering path, and falls back to Free if the check cannot be completed. No external
 server is involved. See the <a href="terms.html">Terms of Use</a> for what each tier includes.</p>
@@ -643,7 +659,7 @@ server is involved. See the <a href="terms.html">Terms of Use</a> for what each 
 <div class="contact-box">
   <div class="icon">&#9993;</div>
   <div>
-    <h3>Need help? We usually reply within one business day.</h3>
+    <h3>Need help? Write to us &mdash; a person reads and replies, usually within one business day.</h3>
     <p>Email <a href="mailto:support@tcviz.com">support@tcviz.com</a>. Including your Power BI Desktop version and
     the visual version gets you an answer faster.</p>
   </div>

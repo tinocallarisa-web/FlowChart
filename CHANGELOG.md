@@ -2,6 +2,29 @@
 
 All notable changes to the Flow Chart Power BI custom visual are documented here.
 
+## [1.3.0.0] - 2026-12-22
+
+### Added
+- **Report theme, the new default style.** Nodes, levels and swimlane bands take the colors of the report theme, so the diagram matches the rest of the page. *Classic* keeps the look of earlier versions.
+- **Six collection styles (Pro):** Boardroom, Ledger, Editorial, Signal, Aurora and Terrace — the same six styles as the other TCViz visuals, so a report that uses several of them looks like one family. Each one sets fills, level colors, links, text, legend, background and fonts, and only fills settings you have not changed yourself. Without a licence they show as a preview with a watermark while you edit; reading view draws Report theme.
+- **Copy or paste format (free):** *Format → Style → Copy or paste format* opens a panel, while editing, with the formatting as text: copy it from one Flow Chart and paste it into another, in the same report or a different one. Colors, fonts, sizes and layout travel; color rules and the value format do not.
+- **44 languages** in the Format pane, the toolbar, tooltips, messages, the start screen and the setup tips (12 before), Arabic and Hebrew included.
+- **Accessibility card:** *High contrast* (Auto follows Windows; On forces black on white), the keyboard focus color and width, and a minimum text size.
+- **Font picker** with the fonts of Power BI for node labels, values and link labels.
+
+### Changed
+- **Reports that never chose a style now open with Report theme** instead of the old blue default. Choose *Classic* to keep the previous look. Settings you changed yourself are never touched.
+- **Text sizes in points**, like the rest of Power BI: the same size reads the same in every TCViz visual.
+- **Text shrinks with the visual:** in a small visual the diagram fits smaller instead of being cut, and the toolbar, minimap and legend shrink with it.
+- **Readable node text on any fill:** when you have not set a text color, the node name and value turn white on dark fills and dark on light ones — also in the Outline, Minimal and other classic templates, and with *Color by level*.
+- **Percentages** (KPI badge, variants, tooltips) use the number format of the report's language.
+- **Images in nodes** sit further from the edge, and the value sits further below the name.
+- **The Pro preview watermark** is the common one of the TCViz series and names the Pro features in use.
+
+### Fixed
+- **High contrast:** node labels were drawn in the background color and could not be seen; they now use the system foreground color.
+- **Tooltips:** the native switch *Format → General → Tooltips* now turns them off. Before, only the tooltip button of the toolbar did, so with the toolbar hidden they could not be turned off.
+
 ## [1.2.0.0] - 2026-10-27
 
 ### Added

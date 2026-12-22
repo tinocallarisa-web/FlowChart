@@ -1,4 +1,4 @@
-FLOW CHART — TIPS & HINTS (V1.2.0.0)
+FLOW CHART — TIPS & HINTS (V1.3.0.0)
 =====================================
 
 
@@ -27,16 +27,19 @@ FORMAT PANE
 -----------
 Free vs Pro
     FREE ... the complete diagram: every node, every link, always, and
-             every setting below except Color rules (12 languages,
-             templates, link labels, level headers, grid, backgrounds,
-             legend and toolbar options, on-canvas formatting).
+             every setting below except Color rules and the collection
+             styles (44 languages, Report theme and classic templates,
+             copy or paste format, link labels, level headers, grid,
+             backgrounds, legend and toolbar options, accessibility).
     PRO .... the layer on top: collapse/expand branches, node search, the
              Variants panel, swimlanes, node images, the KPI badge, extra
-             tooltip fields and color rules.
+             tooltip fields, color rules and six collection styles.
              Editing without a licence, Pro features are drawn WORKING on
              the 5 largest nodes, 2 swimlanes and 3 variants, under a
              "Pro preview" watermark. Reading view draws the free result.
-Style ...... 6 templates; setup tips on/off
+Style ...... Report theme (default), Classic, Clean, Outline, Contrast,
+             Compact, Minimal; Pro: Boardroom, Ledger, Editorial, Signal,
+             Aurora, Terrace. Copy or paste format; setup tips on/off
 Layout ..... direction, node/layer gap, fit on load, toolbar, zoom buttons,
              toolbar size, minimap, level headers, background, grid
 Nodes ...... size, corner radius, font, step number, badge, KPI colors,
@@ -49,6 +52,7 @@ Color rules  (Pro) up to 3, by value / % of total / % vs target
 Swimlanes .. on/off, 4 band colors, opacity, label style
 Legend ..... on/off, position, field names, text size and colour
 Data colors  default color, or per-level (up to 6 configurable colors)
+Accessib. .. high contrast Auto/On, focus colour and width, minimum text
 
 
 TIPS & BEST PRACTICES
@@ -66,6 +70,9 @@ TIPS & BEST PRACTICES
   360 x 240, at the top right; Layout > Minimap hides it.
 . Hidden toolbar? Ctrl + mouse wheel and + / - / 0 still zoom.
 . Format mode: click a node, link, label, legend or header to format it.
+. Same look elsewhere: Style template > Copy or paste format, then
+  paste into the other Flow Chart and Apply.
+. Small visual: the whole diagram is fitted smaller, never cut.
 . Keyboard: arrows move along the flow, Enter selects, Escape clears.
 
 
@@ -73,7 +80,9 @@ TROUBLESHOOTING
 ----------------
 . Nothing renders ................ Levels needs 2+ fields; the visual
                                      tells you what is missing
-. Numbers changed after update .... 1.2 uses the model format; choose
+. Colours changed in 1.3 .......... Report theme is the new default;
+                                     choose Classic for the old look
+. Numbers changed after update .... the model format since 1.2; choose
                                      Value format > Thousands for the old look
 . Diagram looks cut off ........... not the licence: the free tier draws
                                      every node. Use Fit (or press 0)

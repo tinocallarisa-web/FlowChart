@@ -1,6 +1,6 @@
-# AppSource listing copy — Flow Chart v1.2.0.0
+# AppSource listing copy — Flow Chart v1.3.0.0
 
-Copy ready to paste into Partner Center, English only (the listing; the visual itself has 12
+Copy ready to paste into Partner Center, English only (the listing; the visual itself has 44
 languages). **The marketplace description is the documentation most people read** — update it on
 every release.
 
@@ -8,7 +8,7 @@ Limits measured in Partner Center: *Search results summary* 100 characters, *Des
 5,000 (truncated silently). **Editing this file does not change the offer**: the field
 Microsoft reviews lives only in the console.
 
-Counted with Python on 2026-10-27: summary **92** characters, description **4,072** characters (4,135 counting CRLF line breaks).
+Counted with Python on 2026-12-22: summary **92** characters, description **4,367** characters (4,435 counting CRLF line breaks).
 
 **Video 1.2 (27-10-2026):** `https://www.youtube.com/watch?v=FotaI7ziHxg` — already in `src/visual.ts`, support.html,
 the notes and the README. Paste it in Partner Center → Offer listing → Videos (canonical form only).
@@ -49,8 +49,10 @@ THE DIAGRAM
 
 MAKE IT YOURS (FREE)
 
-• Twelve languages, following Power BI
-• Six style templates, and setup tips while you edit that apply them in one click
+• Report theme by default: nodes and levels take the colours of your report theme
+• Classic and five more templates, and setup tips while you edit that apply them in one click
+• Copy or paste format: give another Flow Chart the same look in one step
+• 44 languages, following Power BI
 • Link labels: the value, its share of the total, or both
 • Level headers with your field names, a background grid, a background colour and step numbers
 • Node images with a background and a round, rounded or square shape
@@ -61,9 +63,10 @@ MAKE IT YOURS (FREE)
 NATIVE INTEGRATION
 
 • Click a node or a link to cross-filter the report; Escape clears the selection
-• Filters from other visuals are reflected in the diagram
 • Tooltips on nodes and links: value, share of the total, inflow, outflow and origin
 • Keyboard: arrow keys along the flow, Home and End, + / − / 0 to zoom; screen reader labels and high contrast
+• Accessibility card: forced high contrast, focus ring colour and width, minimum text size
+• Text in points that shrinks with the visual: a small visual shows the whole diagram instead of cutting it
 
 PRO
 
@@ -75,16 +78,17 @@ PRO
 • The KPI badge: add a Target measure and every node shows actual against target
 • Color rules: up to three rules that colour a node by its value, its share of the total or its variance against Target
 • Extra measures in the tooltip
+• Six collection styles shared with the other TCViz visuals: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace
 
 FREE AND PRO
 
 The free tier draws your whole diagram — every node, every link, in a published report too. What Pro adds is the layer on top: the tools that only start to matter once a diagram is too big to read at a glance, and the wells that turn it into an analysis.
 
-While you edit a report without a licence, the Pro features you turn on are drawn working on the five largest nodes, under a "Pro preview" watermark naming them, so you can see them on your own data. Reading view shows the free result with no watermark, so a published report never uses a feature you have not paid for.
+While you edit a report without a licence, the Pro features you turn on are drawn working on the five largest nodes (a collection style, in full), under a "Pro preview" watermark naming them, so you can see them on your own data. Reading view shows the free result with no watermark.
 
 PRIVACY
 
-The visual makes no network requests of any kind: no analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must already be embedded in your model as Base64 — links to images on a web server are rejected on purpose, which is what makes that claim literally true.
+The visual makes no network requests of any kind: no analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must be Base64 in your model: web image links are rejected on purpose.
 
 GETTING STARTED
 
@@ -95,9 +99,9 @@ GETTING STARTED
 Documentation and sample data: https://tinocallarisa-web.github.io/FlowChart/support.html
 Support: support@tcviz.com
 
-WHAT'S NEW IN 1.2.0.0
+WHAT'S NEW IN 1.3.0.0
 
-Twelve languages, style templates and setup tips, link labels, level headers, grid and backgrounds, legend and toolbar options, format on the canvas, keyboard navigation, and numbers in your model's format. New in Pro: color rules.
+Report theme as the default style, copy or paste format, 44 languages, an Accessibility card, text sizes in points that shrink with the visual, and node text that stays readable on any fill. New in Pro: six collection styles.
 ```
 
 ---
@@ -139,21 +143,20 @@ not a diagram — and it competed with KPI Card Pro for one of only three slots.
 |---|---|
 | Plan ID | `flow-chart-tcviz` — Service ID `tino_callarisa.flow-chart.flow-chart-tcviz`, matched by `SP_IDENTIFIER` in `src/visual.ts` |
 | Plan name | Flow Chart Pro |
-| Plan description | Unlocks collapse and expand, the node search, the Variants panel, swimlanes, node images, the KPI badge, extra tooltip fields and color rules. |
+| Plan description | Unlocks collapse and expand, the node search, the Variants panel, swimlanes, node images, the KPI badge, extra tooltip fields, color rules and the six collection styles. |
 
 ## Images
 
 | Asset | File |
 |---|---|
-| Offer screenshot | `docs/infographic.html` → *Download PNG*, 1366×768 (updated for 1.2; re-export and upload) |
-| Offer icon | `assets/icon300.png` (new TCViz series icon, 300×300), uploaded by hand: it does not travel inside the package |
+| Offer screenshots | `assets/infographic.png`, `assets/infographic-pro.png`, `assets/Screenshot_1..5.png` (1366×768) |
+| Offer icon | `assets/logo_300x300.png`, uploaded by hand: it does not travel inside the package |
 | Package icon | `assets/icon.png`, embedded as `content.iconBase64` |
 
-## What to paste in Partner Center for 1.2.0.0
+## What to paste in Partner Center for 1.3.0.0
 
-1. Offer listing → Description (the block above) and, if changed, the summary.
-2. Search keywords: replace `Organization Chart` with `process mining`.
-3. Screenshots: the re-exported infographic. Logo: `assets/icon300.png`.
-4. Plan "Flow Chart Pro" → Plan description (adds color rules).
-5. Videos: the 1.2 video when it exists (canonical URL).
-6. Notes for certification: `docs/CERTIFICATION-NOTES-SHORT.txt` (the field empties on every submission).
+1. Offer listing → Description: paste the HTML (counted by `ficha_html.py`, it must stay under 5,000) of `docs/APPSOURCE-DESCRIPTION.html` (generated by `utillaje/ficha_html.py`), not the text above.
+2. Screenshots: the seven images above, replacing the 1.2 infographic.
+3. Plan "Flow Chart Pro" → Plan description (adds the six collection styles).
+4. Videos: unchanged unless a 1.3 video is made (canonical URL only).
+5. Notes for certification: `docs/CERTIFICATION-NOTES-SHORT.txt` (the field empties on every submission).

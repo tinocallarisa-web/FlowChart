@@ -14,7 +14,7 @@ Built by [TCViz](https://tcviz.com).
 Turns a flat table into a process diagram. Each field you drop into **Levels** becomes one stage of
 the flow, in the order you place them; rows sharing a value at a given level merge into one node,
 which is how branches form. The **Value** measure weights every node and link (optional: without it each
-row counts 1). The visual is available in 12 languages.
+row counts 1). The visual is available in 44 languages.
 
 - **Structure from field order** — no hierarchy column, no DAX preparation
 - **Cycle detection** — transitions back to an earlier stage are drawn as discontinuous loops
@@ -27,10 +27,14 @@ row counts 1). The visual is available in 12 languages.
 - **Color rules (Pro)** — up to three, by value, share of total or variance against Target
 - **Navigation** — zoom (buttons, Ctrl + wheel, keyboard), native scroll, minimap, fit to view;
   in-diagram search (Pro)
-- **Make it yours** — 12 languages, style templates and setup tips, link labels, level headers,
+- **Styles** — Report theme by default (the colours of your report theme), Classic and five more free
+  templates, and six collection styles shared with the other TCViz visuals (Pro); copy or paste the
+  formatting from one Flow Chart to another
+- **Make it yours** — 44 languages, setup tips, link labels, level headers,
   grid, backgrounds, legend and toolbar options, on-canvas formatting
 - **Native integration** — selection, cross-filtering, context menu, standard and report page
-  tooltips, keyboard navigation, high contrast
+  tooltips, keyboard navigation, high contrast and an Accessibility card (forced high contrast, focus
+  ring, minimum text size); text in points that shrinks with the visual
 
 ## Data roles
 
@@ -49,10 +53,10 @@ Full setup instructions, the complete Format Pane reference and the FAQ are in
 ## Free vs Pro
 
 - **Free** — the whole diagram, every node (up to the rows Power BI sends the visual, 1,000 by
-  default), plus templates, link labels, level headers, grid, backgrounds, legend and toolbar
-  options and 12 languages
+  default), plus Report theme and the classic templates, copy or paste format, link labels, level
+  headers, grid, backgrounds, legend and toolbar options and 44 languages
 - **Pro** — collapse/expand, node search, the Variants panel, swimlanes, node images, the KPI
-  badge, extra tooltip fields and color rules, licensed through Microsoft AppSource. While editing
+  badge, extra tooltip fields, color rules and the six collection styles, licensed through Microsoft AppSource. While editing
   without a licence, Pro is previewed on the five largest nodes under a watermark.
 
 See [terms.html](https://tinocallarisa-web.github.io/FlowChart/terms.html) for the full breakdown.

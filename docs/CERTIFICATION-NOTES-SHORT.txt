@@ -1,4 +1,4 @@
-Flow Chart 1.2.0.0 - GUID flowChart69C501A62F7E49748AD3DA7D4E840200
+Flow Chart 1.3.0.0 - GUID flowChart69C501A62F7E49748AD3DA7D4E840200
 Repo: github.com/tinocallarisa-web/FlowChart, branch certification (= main)
 Pages: tinocallarisa-web.github.io/FlowChart/ | Full notes: docs/
 Video: youtube.com/watch?v=FotaI7ziHxg
@@ -8,22 +8,20 @@ No licence, EDIT MODE ONLY: Pro layers drawn WORKING under a "Pro preview" water
 limited to the 5 largest nodes, 2 swimlanes, 3 variants. Reading view, unresolved licence
 and Publish to Web/embed/export: FREE result, no watermark. Gate: options.viewMode.
 
-WHAT CHANGED IN 1.2.0.0
-1. 12 languages: capabilities keys + stringResources; own texts in the bundle.
-2. Start screen without fields (links only on click, host.launchUrl) and setup tips in
-   EDIT mode only. persistProperties only from a click in the tips (style.template,
-   style.guide, linkSettings.showLabels, layoutSettings.showLevelHeaders/direction).
-3. Templates, link labels, level headers, grid, backgrounds, toolbar/minimap and legend
-   options. All free.
-4. Color rules (Pro): node color by value, share or variance vs Target.
-5. On-object formatting (subselection; in format mode a click never filters).
-6. Numbers use the model format by default, dynamic format strings included.
-7. Keyboard: one tab stop, arrow keys between steps, + / - / 0 zoom.
-8. hostCapabilities.allowInteractions respected. ESLint plugin: 0 errors.
+WHAT CHANGED IN 1.3.0.0
+1. Styles: Report theme (host palette) is the default; Classic and 5 templates free; six
+   collection styles Pro (EDIT mode preview under the watermark, reading view = Report theme).
+2. Copy or paste format (style.copyFormat): panel in EDIT mode, formatting as text.
+   persistProperties once, after a click on Apply. No network or files.
+3. 44 languages: capabilities keys + stringResources; own texts in the bundle.
+4. Accessibility card: forced high contrast, focus ring, minimum text size. Text in pt
+   (FontPicker); the diagram fits small visuals down to 40%.
+5. Native tooltip switch (tooltipService.enabled()) respected.
+6. Fix: node text was invisible in high contrast.
 
 FREE VS PRO
-Free: the complete diagram and everything in 3. Pro: collapse/expand, node search,
-Variants, swimlanes, node images, KPI badge, extra tooltips, color rules.
+Free: the complete diagram, templates, labels, headers, backgrounds, copy format. Pro: collapse/expand, node search,
+Variants, swimlanes, node images, KPI badge, extra tooltips, color rules, collection styles.
 
 LICENCE
 IVisualLicenseManager only. spIdentifier equal to or ending in ".flow-chart-tcviz",
@@ -35,9 +33,11 @@ data:image base64.
 
 TESTING
 1. No fields: start screen. One Levels field: message asking for a second one.
-2. Levels 3+ fields, Value, MORE than 9 nodes. Free, EDIT mode: tools under the
-   watermark, banner, then Upgrade bar after ~10 s. Reading view: free diagram, no mark.
+2. Levels 3+ fields, Value. Free, EDIT mode: Pro tools under the watermark.
+   Reading view: free diagram, no mark.
 3. Edit mode: tips at the bottom; click Clean, then Link labels: both apply. X hides them.
 4. Format > Color rules > Rule 1 on: red on the largest nodes, under the watermark.
 5. Format mode: click a node or a link: on-object panes open; nothing is filtered.
 6. Click a node: the report filters; Ctrl+click adds; empty space clears.
+7. Style template > Aurora (Pro): drawn under the watermark; reading view: Report theme.
+8. Style template > Copy or paste format: copy, paste into a 2nd Flow Chart, Apply.

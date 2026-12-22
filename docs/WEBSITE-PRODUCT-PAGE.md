@@ -1,10 +1,10 @@
-# Flow Chart — Product Page Content (v1.2.0.0)
+# Flow Chart — Product Page Content (v1.3.0.0)
 
 ## Overview
 
 Drop a flat table into the visual with one field per hierarchy level, and it builds a fully interactive, cross-filterable process diagram automatically — no DAX, no pre-aggregated edge tables. Built for anyone mapping a process, funnel or distribution network and needing it to behave like a first-class Power BI visual.
 
-**At a glance**: hierarchical flow diagram · golden path · native selection & cross-filtering · 12 languages · style templates · link labels · KPI badges, swimlanes, variants and color rules in Pro · full format pane control.
+**At a glance**: hierarchical flow diagram · golden path · native selection & cross-filtering · 44 languages · Report theme and six collection styles · link labels · KPI badges, swimlanes, variants and color rules in Pro · full format pane control.
 
 ## Features
 
@@ -17,8 +17,11 @@ Drop a flat table into the visual with one field per hierarchy level, and it bui
 - Collapse/expand branches with cascading value recalculation *(Pro)*
 
 ### Make it yours (free)
-- Twelve languages, following Power BI
-- Six style templates, and setup tips while you edit
+- Report theme by default: the colours of your report theme
+- Classic and five more templates, and setup tips while you edit
+- Copy or paste format from one Flow Chart to another
+- 44 languages, following Power BI
+- Text sizes in points that shrink with the visual
 - Link labels: value, % of total or both
 - Level headers, background grid, background colour, step numbers
 - Node images with a background and a shape
@@ -48,18 +51,19 @@ Drop a flat table into the visual with one field per hierarchy level, and it bui
 - Ctrl/Cmd+click multi-select, click empty space or press Escape to clear
 - Native context menu
 - Tooltips (basic and report/page) on both nodes and links, with the share of the total
-- Keyboard navigation along the flow and high-contrast mode
+- Keyboard navigation along the flow, high-contrast mode and an Accessibility card (forced high contrast, focus ring, minimum text size)
 
 | Feature | Free | Pro |
 |---|:---:|:---:|
 | The complete diagram, every node (up to the rows Power BI sends, 1,000 by default) | ✅ | ✅ |
 | Layout, golden path, legend, zoom, fit, minimap, tooltips, keyboard | ✅ | ✅ |
-| 12 languages, templates, link labels, level headers, grid, backgrounds, on-canvas formatting | ✅ | ✅ |
+| 44 languages, Report theme and classic templates, copy or paste format, link labels, level headers, grid, backgrounds, on-canvas formatting | ✅ | ✅ |
 | Collapse & expand branches | — | **✓** |
 | Node search | — | **✓** |
 | Variants panel | — | **✓** |
 | Swimlanes, node images, KPI badges, extra tooltips | — | **✓** |
 | Color rules | — | **✓** |
+| Six collection styles (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace) | — | **✓** |
 
 ## Technical
 

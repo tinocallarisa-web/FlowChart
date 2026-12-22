@@ -1,10 +1,33 @@
-Flow Chart v1.2.0.0 — Certification Notes
+Flow Chart v1.3.0.0 — Certification Notes
 
 The 2.500-character version to paste into Partner Center is
 docs/CERTIFICATION-NOTES-SHORT.txt. This file is the full reference the reviewer reaches
 through the certification branch; do not paste it, it gets cut at 2.500 without warning.
 
 Certification branch: https://github.com/tinocallarisa-web/FlowChart/tree/certification
+
+1.3.0.0 — STYLES, COPY FORMAT, 44 LANGUAGES, ACCESSIBILITY
+
+1. STYLES. Format > Style template. "Report theme" (default) reads host.colorPalette.getColor;
+   "Classic" is the 1.2 default look; Clean, Outline, Contrast, Compact and Minimal are free.
+   Six collection styles (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace) are Pro: in
+   EDIT mode without a licence they are drawn under the common "Pro preview" watermark; in
+   reading view the visual draws Report theme. A style only fills properties the author has not
+   set (metadata.objects); nothing is persisted when a style is chosen.
+2. COPY OR PASTE FORMAT. style.copyFormat opens a panel, in EDIT mode only, with the formatting
+   as text (properties without selector; color rules and value format excluded). Pasted text is
+   validated against the Format pane model (names, types, ranges). persistProperties is called
+   once, after a click on Apply. No network, no files, privileges stay empty.
+3. 44 LANGUAGES. capabilities displayNameKeys with stringResources for the 44 Power BI locales;
+   the visual's own texts travel in the bundle (src/strings.ts).
+4. ACCESSIBILITY CARD. High contrast Auto (follows host isHighContrast) or On (black on white);
+   keyboard focus colour and width (CSS variables on the focus ring); minimum text size.
+5. TEXT IN POINTS. Sizes in pt (FontPicker for fonts), converted to px; a large diagram is
+   fitted down to 40% in a small visual and the toolbar, minimap and legend shrink with it.
+6. TOOLTIPS. tooltipService.enabled() is checked before every show, so the native switch
+   (Format > General > Tooltips) turns them off.
+7. FIXES. High contrast: node labels used the background colour; they now use foreground.
+   Node text is chosen by contrast ratio against the fill when the author has not set it.
 
 1.2.0.0 — LANGUAGES, SETUP, FORMATTING AND COLOR RULES
 
