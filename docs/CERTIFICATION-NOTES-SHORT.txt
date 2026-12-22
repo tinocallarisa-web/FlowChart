@@ -1,5 +1,5 @@
 Flow Chart 1.3.0.0 - GUID flowChart69C501A62F7E49748AD3DA7D4E840200
-Repo: github.com/tinocallarisa-web/FlowChart, branch certification (= main)
+Repo: https://github.com/tinocallarisa-web/FlowChart, branch certification
 Pages: tinocallarisa-web.github.io/FlowChart/ | Full notes: docs/
 Video: youtube.com/watch?v=FotaI7ziHxg
 
