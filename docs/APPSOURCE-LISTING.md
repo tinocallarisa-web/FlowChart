@@ -8,7 +8,7 @@ Limits measured in Partner Center: *Search results summary* 100 characters, *Des
 5,000 (truncated silently). **Editing this file does not change the offer**: the field
 Microsoft reviews lives only in the console.
 
-Counted with Python on 2026-12-22: summary **92** characters, description **4,367** characters (4,435 counting CRLF line breaks).
+Counted with Python on 2026-12-22: summary **92** characters, description **4,393** characters (4,458 counting CRLF line breaks).
 
 **Video 1.2 (27-10-2026):** `https://www.youtube.com/watch?v=FotaI7ziHxg` — already in `src/visual.ts`, support.html,
 the notes and the README. Paste it in Partner Center → Offer listing → Videos (canonical form only).
@@ -36,7 +36,15 @@ Process and hierarchy diagrams for Power BI: levels to nodes, with swimlanes and
 ```
 A process lives in a table: one row per case, one column per step. Flow Chart turns those columns into the diagram people actually argue about — where the volume goes, where it comes back, and where it stops.
 
-Drag one field per level, in order. That is the whole setup. The visual builds the nodes, links them, orders each layer so the lines cross as little as possible, and sizes every link by your measure — or by the number of rows when there is none.
+Power BI has no built-in flow diagram, and the decomposition tree opens one branch at a time. Flow Chart shows every step and every branch at once, sized by your measure. Best for analysts and report authors mapping a sales channel, a supply chain, an order process or a customer journey.
+
+GETTING STARTED
+
+Two fields are enough: drag one field per level (step) into Levels, in order, and optionally a measure into Value; without it each row counts 1. The visual builds the nodes (boxes), links them, orders each level so the lines cross as little as possible and sizes every link by the measure.
+
+WHAT'S NEW IN 1.3.0.0
+
+Report theme as the default style, copy or paste format, 44 languages, an Accessibility card, text in points that shrinks with the visual, readable node text on any fill. New in Pro: six collection styles.
 
 THE DIAGRAM
 
@@ -45,16 +53,16 @@ THE DIAGRAM
 • A node can have more than one parent: two channels feeding the same step draw correctly
 • Rework loops back to an earlier level are drawn as dashed returns, not hidden
 • Horizontal or vertical, with node and layer spacing under your control
-• Zoom, fit and a minimap; large diagrams fit the visual when they load, and the toolbar, zoom buttons and minimap can be hidden
+• Zoom, fit and a minimap; large diagrams fit the visual when they load
 
 MAKE IT YOURS (FREE)
 
-• Report theme by default: nodes and levels take the colours of your report theme
+• Report theme by default: nodes and levels take the colors of your report theme
 • Classic and five more templates, and setup tips while you edit that apply them in one click
 • Copy or paste format: give another Flow Chart the same look in one step
 • 44 languages, following Power BI
 • Link labels: the value, its share of the total, or both
-• Level headers with your field names, a background grid, a background colour and step numbers
+• Level headers with your field names, a background grid, a background color and step numbers
 • Legend position, size and field names
 • Format on the canvas: click a node, a link or the legend to format it there
 • Numbers in your model's format, dynamic format strings included
@@ -64,18 +72,18 @@ NATIVE INTEGRATION
 • Click a node or a link to cross-filter the report; Escape clears the selection
 • Tooltips on nodes and links: value, share of the total, inflow, outflow and origin
 • Keyboard: arrow keys along the flow, Home and End, + / − / 0 to zoom; screen reader labels and high contrast
-• Accessibility card: forced high contrast, focus ring colour and width, minimum text size
+• Accessibility card: forced high contrast, focus ring color and width, minimum text size
 • Text in points that shrinks with the visual: a small visual shows the whole diagram instead of cutting it
 
 PRO
 
 • Collapse and expand branches — the first thing you reach for in a large diagram
 • Node search, to find one step in a diagram you cannot read at a glance
-• The Variants panel: the most travelled end-to-end paths, ranked, and traceable on the diagram
-• Swimlanes: labelled bands by department, region or phase
-• Node images from a Base64 column already in your model, with a background and a round, rounded or square shape
-• The KPI badge: add a Target measure and every node shows actual against target
-• Color rules: up to three rules that colour a node by its value, its share of the total or its variance against Target
+• The Variants panel: the most traveled complete paths (variants), first step to last, ranked and traceable on the diagram
+• Swimlanes: labeled bands across the diagram by department, region or phase
+• Node images from a Base64 (image as text) column in your model, with a background and a shape
+• The KPI badge: add a Target measure and every node shows actual against target, with ▲/▼ and the % variance
+• Color rules: up to three rules that color a node by its value, its share of the total or its variance against Target
 • Extra measures in the tooltip
 • Six collection styles shared with the other TCViz visuals: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace
 
@@ -83,24 +91,14 @@ FREE AND PRO
 
 The free tier draws your whole diagram — every node, every link, in a published report too. What Pro adds is the layer on top: the tools that only start to matter once a diagram is too big to read at a glance, and the wells that turn it into an analysis.
 
-While you edit a report without a licence, the Pro features you turn on are drawn working on the five largest nodes (a collection style, in full), under a "Pro preview" watermark naming them, so you can see them on your own data. Reading view shows the free result with no watermark.
+While you edit a report without a license, the Pro features you turn on are drawn working on the five largest nodes, under a "Pro preview" watermark naming them, so you can see them on your own data. Reading view shows the free result with no watermark.
 
 PRIVACY
 
-No network requests of its own: the only call is Power BI's licence check to Microsoft. No analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must be Base64 in your model: web image links are rejected on purpose.
-
-GETTING STARTED
-
-1. Drag two or more fields into Levels, in order from root to leaf.
-2. Optionally add a measure to Value; without it each row counts 1.
-3. Pick a style template from the setup tips. Pro: add a Target for the KPI badge, or a field to Swimlane to band the diagram.
+No network requests of its own: the only call is Power BI's license check to Microsoft. No analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must be Base64 in your model: web image links are rejected on purpose.
 
 Documentation: https://tinocallarisa-web.github.io/FlowChart/support.html
 Support: support@tcviz.com
-
-WHAT'S NEW IN 1.3.0.0
-
-Report theme as the default style, copy or paste format, 44 languages, an Accessibility card, text sizes in points that shrink with the visual, and node text that stays readable on any fill. New in Pro: six collection styles.
 ```
 
 ---
