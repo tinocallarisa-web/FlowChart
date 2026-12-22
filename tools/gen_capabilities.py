@@ -112,6 +112,11 @@ OBJECTS = OD([
     ("dataPoint", ("Data colors", [
         ("defaultColor", COLOR, "Default node color"), ("colorByLevel", BOOL, "Color nodes by level"),
     ] + [("levelColor%d" % i, COLOR, "Level %d color" % i) for i in range(1, 7)])),
+    ("accessibility", ("Accessibility", [
+        ("highContrast", enum([("auto", "Automatic (Windows setting)"), ("on", "On")]), "High contrast"),
+        ("focusColor", COLOR, "Keyboard focus color"), ("focusWidth", NUM, "Keyboard focus width"),
+        ("minTextSize", NUM, "Minimum text size"),
+    ])),
 ])
 
 

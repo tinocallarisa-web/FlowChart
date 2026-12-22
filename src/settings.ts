@@ -255,6 +255,21 @@ class LayoutCardSettings extends FormattingSettingsCard {
     ];
 }
 
+// 1.3: accesibilidad (D10). Alto contraste forzado, foco de teclado visible y un tamaño mínimo para todo el texto.
+class AccessibilityCardSettings extends FormattingSettingsCard {
+    highContrast = pick("highContrast", "High contrast", [
+        { value: "auto", displayName: "Automatic (Windows setting)" },
+        { value: "on", displayName: "On" }
+    ]);
+    focusColor = color("focusColor", "Keyboard focus color", "#2B6CB0");
+    focusWidth = num("focusWidth", "Keyboard focus width", 2);
+    minTextSize = num("minTextSize", "Minimum text size", TEXT_DEFAULTS.minText);
+
+    name: string = "accessibility";
+    displayName: string = "Accessibility";
+    slices: Array<FormattingSettingsSlice> = [this.highContrast, this.focusColor, this.focusWidth, this.minTextSize];
+}
+
 export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     styleCard = new StyleCardSettings();
     dataPointCard = new DataPointCardSettings();
@@ -265,7 +280,8 @@ export class VisualFormattingSettingsModel extends FormattingSettingsModel {
     layoutCard = new LayoutCardSettings();
     swimlaneCard = new SwimlaneCardSettings();
     legendCard = new LegendCardSettings();
+    accessibilityCard = new AccessibilityCardSettings();
 
     cards = [this.styleCard, this.layoutCard, this.nodeCard, this.valueFormatCard, this.linkCard, this.rulesCard,
-             this.swimlaneCard, this.legendCard, this.dataPointCard];
+             this.swimlaneCard, this.legendCard, this.dataPointCard, this.accessibilityCard];
 }

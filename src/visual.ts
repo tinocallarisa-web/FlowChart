@@ -13,7 +13,7 @@ import { STRINGS } from "./strings";
 import { LANDING_ICON } from "./landingIcon";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { styleSeriesColor } from "./comun/paleta";
-import { FONT_STACK, fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
+import { FONT_STACK, fontStack, ptToPx, TEXT_DEFAULTS, formatPercent, formatValue as fmtNum } from "./comun/tipografia";
 import { PanelFormato, cambiosFormato, crearPanelFormato, especificarFormato } from "./comun/plantilla";
 
 const URL_GUIDE = "https://tinocallarisa-web.github.io/FlowChart/support.html";
@@ -344,6 +344,9 @@ export class Visual implements IVisual {
         this.lastObjects = options.dataViews?.[0]?.metadata?.objects;
         this.applyTemplate();
         this.localizeModel();
+        const a11y = this.formattingSettings?.accessibilityCard;
+        this.target.style.setProperty("--fc-focus", this.pal.isHighContrast ? this.pal.foregroundSelected.value : (a11y?.focusColor?.value?.value || "#2B6CB0"));
+        this.target.style.setProperty("--fc-focus-w", Math.max(1, Math.min(6, a11y?.focusWidth?.value ?? 2)) + "px");
 
         this.width = options.viewport.width;
         this.height = options.viewport.height;
@@ -483,7 +486,7 @@ export class Visual implements IVisual {
         else if (this.watermarkEl.parentNode !== this.target) this.target.appendChild(this.watermarkEl);
         const activa = !this.isPro && this.proNow() && this.attemptedPro.length > 0;
         if (!activa) { renderProWatermark(this.watermarkEl, null); return; }
-        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
+        const pal = this.pal as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
         renderProWatermark(this.watermarkEl, {
             width: this.width, height: this.height,
             title: this.t("UI_ProPreview", "Pro preview"),
@@ -564,7 +567,7 @@ export class Visual implements IVisual {
         if (this.watermarkEl) renderProWatermark(this.watermarkEl, null);
         const w = this.width || this.target.clientWidth || 0, h = this.height || this.target.clientHeight || 0;
         const size = (w >= 560 && h >= 300) ? "l" : (w >= 320 && h >= 200) ? "m" : "s";
-        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
+        const pal = this.pal as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
         const hc = !!pal?.isHighContrast;
         const fg = hc ? (pal.foreground?.value || "#FFFFFF") : "";
         const el = document.createElement("div");
@@ -689,7 +692,7 @@ export class Visual implements IVisual {
         const pedido = String(fs?.styleCard?.template?.value?.value ?? "report");
         this.styleRequested = PRO_STYLES.indexOf(pedido) >= 0;
         const tpl = this.styleRequested && !this.proNow() ? "report" : pedido;
-        const hc = !!this.host.colorPalette.isHighContrast;
+        const hc = !!this.pal.isHighContrast;
         this.look = !hc && STYLE_TOKENS[tpl] ? STYLE_TOKENS[tpl] : null;
         const sinFijar = (obj: string, prop: string) => this.explicitProps?.[obj]?.[prop] === undefined;
         this.autoNodeText = !hc && (tpl === "report" || !!this.look) && sinFijar("nodeSettings", "textColor");
@@ -736,10 +739,31 @@ export class Visual implements IVisual {
         return fontStack(this.fontValue(this.formattingSettings?.nodeCard?.fontFamily?.value));
     }
 
+    /**
+     * Paleta del host, con el alto contraste forzado de Accessibility → High contrast = On (negro sobre blanco) cuando
+     * Windows no lo tiene activo. Con el de Windows activo manda siempre el tema del sistema.
+     */
+    private get pal(): powerbi.extensibility.ISandboxExtendedColorPalette {
+        const p = this.host.colorPalette;
+        const forzado = String(this.formattingSettings?.accessibilityCard?.highContrast?.value?.value ?? "auto") === "on";
+        if (!forzado || p.isHighContrast) return p;
+        return {
+            isHighContrast: true, foreground: { value: "#000000" }, background: { value: "#FFFFFF" },
+            foregroundSelected: { value: "#1F4E80" }, hyperlink: { value: "#1F4E80" },
+            getColor: (k: string) => p.getColor(k), reset: () => p.reset(),
+        } as unknown as powerbi.extensibility.ISandboxExtendedColorPalette;
+    }
+
+    /** Tamaño mínimo de texto (Accessibility, en pt) pasado a px: suelo de todos los tamaños del panel. */
+    private minPx(): number {
+        const v = this.formattingSettings?.accessibilityCard?.minTextSize?.value ?? TEXT_DEFAULTS.minText;
+        return ptToPx(Math.max(5, Math.min(24, v)));
+    }
+
     /** Report theme: colores del tema del informe para niveles, nodo por defecto y bandas. */
     private themeFills(): [string, string, unknown][] {
         const pal: string[] = [];
-        for (let k = 0; k < THEME_SLOTS; k++) pal.push(this.host.colorPalette.getColor("fc-slot-" + k).value);
+        for (let k = 0; k < THEME_SLOTS; k++) pal.push(this.pal.getColor("fc-slot-" + k).value);
         const out: [string, string, unknown][] = [["dataPoint", "defaultColor", pal[0]]];
         pal.forEach((c, i) => out.push(["dataPoint", "levelColor" + (i + 1), c]));
         pal.slice(0, 4).forEach((c, i) => out.push(["swimlaneSettings", "bandColor" + (i + 1), c]));
@@ -778,6 +802,7 @@ export class Visual implements IVisual {
             const canvas = document.createElement("canvas");
             this.measureCtx = canvas.getContext("2d");
         }
+        // tipografia: px (fontSize llega ya en px: ptToPx en quien llama)
         this.measureCtx.font = `${fontSize}px ${fontFamily}`;
         return this.measureCtx.measureText(text).width;
     }
@@ -888,7 +913,7 @@ export class Visual implements IVisual {
         const swimlaneSeen = new Map<string, Set<string>>();
         const rowChains: RowChain[] = [];
 
-        const fontSize = ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel);
+        const fontSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel));
         const fontFamily = this.nodeFont();
         const minWidth = this.formattingSettings?.nodeCard?.width?.value ?? NODE_MIN_WIDTH;
         const nodeHeight = this.formattingSettings?.nodeCard?.height?.value ?? NODE_HEIGHT;
@@ -1252,7 +1277,7 @@ export class Visual implements IVisual {
 
         // Hueco para las cabeceras de nivel: arriba en horizontal, a la izquierda en vertical.
         if (this.formattingSettings?.layoutCard?.showLevelHeaders?.value) {
-            const hs = ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle);
+            const hs = Math.max(this.minPx(), ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle));
             if (isHorizontal) {
                 const pad = hs + 16;
                 nodes.forEach(n => { n.y += pad; });
@@ -1346,23 +1371,23 @@ export class Visual implements IVisual {
         // hueco arriba calculado al 100 % y, al ampliar, ese hueco crecía con el zoom y empujaba el diagrama hacia abajo.
         this.centeringApplied = true;
 
-        const isHighContrast = this.host.colorPalette.isHighContrast;
+        const isHighContrast = this.pal.isHighContrast;
         // Fondo propio (Diseño → Fondo). Sin él, el visual es transparente y la barra, la leyenda y el minimapa también,
         // para no dibujar recuadros blancos sobre el fondo del informe.
         const conFondo = !!this.formattingSettings?.layoutCard?.fillBackground?.value;
         const fondo = this.formattingSettings?.layoutCard?.backgroundColor?.value?.value || "#FFFFFF";
-        const panelBg = isHighContrast ? this.host.colorPalette.background.value : (conFondo ? this.hexToRgba(fondo, 0.92) : "transparent");
+        const panelBg = isHighContrast ? this.pal.background.value : (conFondo ? this.hexToRgba(fondo, 0.92) : "transparent");
         const grad = this.look?.grad && this.explicitProps?.["layoutSettings"]?.["backgroundColor"] === undefined ? this.look.grad : null;
-        this.target.style.background = isHighContrast ? this.host.colorPalette.background.value : (conFondo ? (grad ?? fondo) : "transparent");
+        this.target.style.background = isHighContrast ? this.pal.background.value : (conFondo ? (grad ?? fondo) : "transparent");
         const linkColor = isHighContrast
-            ? this.host.colorPalette.foreground.value
+            ? this.pal.foreground.value
             : (this.formattingSettings?.linkCard?.color?.value?.value || "#B7C0D8");
         const linkWidthBase = this.formattingSettings?.linkCard?.width?.value ?? 2;
         const curvature = this.formattingSettings?.linkCard?.curvature?.value ?? 0.5;
         const cornerRadius = this.formattingSettings?.nodeCard?.cornerRadius?.value ?? 6;
         const fontFamily = this.nodeFont();
-        const fontSize = ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel);
-        const textColor = isHighContrast ? this.host.colorPalette.background.value : (this.formattingSettings?.nodeCard?.textColor?.value?.value || "#FFFFFF");
+        const fontSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel));
+        const textColor = isHighContrast ? this.pal.foreground.value : (this.formattingSettings?.nodeCard?.textColor?.value?.value || "#FFFFFF");
 
         const highlightDominant = this.formattingSettings?.linkCard?.highlightDominant?.value ?? true;
         const dominantEmphasis = this.formattingSettings?.linkCard?.dominantEmphasis?.value ?? 1.3;
@@ -1388,8 +1413,8 @@ export class Visual implements IVisual {
         let backEdgeCount = 0;
         const showLinkLabels = this.formattingSettings?.linkCard?.showLabels?.value ?? false;
         const labelContent = String(this.formattingSettings?.linkCard?.labelContent?.value?.value ?? "value");
-        const linkLabelSize = ptToPx(this.formattingSettings?.linkCard?.labelSize?.value ?? TEXT_DEFAULTS.dataLabel);
-        const linkLabelColor = isHighContrast ? this.host.colorPalette.foreground.value
+        const linkLabelSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.linkCard?.labelSize?.value ?? TEXT_DEFAULTS.dataLabel));
+        const linkLabelColor = isHighContrast ? this.pal.foreground.value
             : (this.formattingSettings?.linkCard?.labelColor?.value?.value || "#4C566A");
         const linkLabels: SVGElement[] = [];
         const candidatas: { el: SVGElement; x: number; y: number; w: number; h: number; v: number }[] = [];
@@ -1454,7 +1479,7 @@ export class Visual implements IVisual {
                     const lbl = this.svgEl("text", {
                         "aria-hidden": "true", class: "flow-link-label", x: mx, y: my, dy: "-0.35em", "text-anchor": "middle",
                         "font-size": linkLabelSize, "font-family": fontFamily, fill: linkLabelColor,
-                        "paint-order": "stroke", stroke: isHighContrast ? this.host.colorPalette.background.value : (conFondo ? fondo : "#FFFFFF"),
+                        "paint-order": "stroke", stroke: isHighContrast ? this.pal.background.value : (conFondo ? fondo : "#FFFFFF"),
                         "stroke-width": 3, "stroke-linejoin": "round"
                     }, txt);
                     this.subSelectable(lbl, "linkLabels", this.t("Prop_linkSettings_showLabels", "Link labels"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -1491,7 +1516,7 @@ export class Visual implements IVisual {
 
         const showBadge = this.formattingSettings?.nodeCard?.showBadge?.value ?? true;
         const badgeFontFamily = fontStack(this.fontValue(this.formattingSettings?.nodeCard?.badgeFontFamily?.value) || this.fontValue(this.formattingSettings?.nodeCard?.fontFamily?.value));
-        const badgeFontSize = ptToPx(this.formattingSettings?.nodeCard?.badgeFontSize?.value ?? TEXT_DEFAULTS.note);
+        const badgeFontSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.nodeCard?.badgeFontSize?.value ?? TEXT_DEFAULTS.note));
         const badgeTextColor = this.formattingSettings?.nodeCard?.badgeTextColor?.value?.value || textColor;
         const badgeBackgroundColor = this.formattingSettings?.nodeCard?.badgeBackgroundColor?.value?.value || "#000000";
         const badgeBackgroundOpacity = (this.formattingSettings?.nodeCard?.badgeBackgroundOpacity?.value ?? 0) / 100;
@@ -1542,13 +1567,13 @@ export class Visual implements IVisual {
         const nodeShapes = nodes.map(n => {
             const reglaColor = conReglas && enPrevia(n.id) ? this.ruleColor(n) : null;
             const nodeFill = isHighContrast
-                ? this.host.colorPalette.background.value
+                ? this.pal.background.value
                 : (reglaColor ?? (colorByLevel ? levelColors[n.layer % levelColors.length] : defaultColor));
             n.displayColor = nodeFill;
             const nodeText = this.autoNodeText ? this.contrastText(nodeFill) : textColor;
             const effectiveBorderColor = colorBorderByLevel ? levelColors[n.layer % levelColors.length] : borderColor;
             const nodeStroke = isHighContrast
-                ? `stroke="${this.host.colorPalette.foreground.value}" stroke-width="1.5"`
+                ? `stroke="${this.pal.foreground.value}" stroke-width="1.5"`
                 : ((borderWidth > 0 || colorBorderByLevel) ? `stroke="${effectiveBorderColor}" stroke-width="${Math.max(borderWidth, colorBorderByLevel ? 2 : 0)}"` : "");
             const hasBadge = showBadge;
             const imageOffset = n.image ? imageSize + IMAGE_PADDING : 0;
@@ -1566,13 +1591,13 @@ export class Visual implements IVisual {
                 const isUp = variancePct >= 0;
                 const valueText = this.formatValue(actual, this.data.totalValue);
                 const badgeText = isKpi
-                    ? `${valueText}  ${isUp ? "▲" : "▼"} ${Math.abs(variancePct).toFixed(1)}%`
+                    ? `${valueText}  ${isUp ? "▲" : "▼"} ${formatPercent(this.host, Math.abs(variancePct) / 100, 1)}`
                     : valueText;
                 const badgeY = arribaBloque + fontSize + 4 + badgeFontSize / 2;
                 const kpiColor = isUp ? kpiUpColor : kpiDownColor;
                 const pillFill = isKpi ? this.hexToRgba(kpiColor, 0.85) : this.hexToRgba(badgeBackgroundColor, badgeBackgroundOpacity);
                 const showPill = isKpi || badgeBackgroundOpacity > 0;
-                const textFill = isKpi ? "#FFFFFF" : (this.autoBadgeText && badgeBackgroundOpacity < 0.5 ? nodeText : badgeTextColor);
+                const textFill = isHighContrast ? this.pal.foreground.value : isKpi ? "#FFFFFF" : (this.autoBadgeText && badgeBackgroundOpacity < 0.5 ? nodeText : badgeTextColor);
                 if (showPill) {
                     const textW = this.measureTextWidth(badgeText, badgeFontSize, badgeFontFamily);
                     const padX = 6;
@@ -1596,7 +1621,7 @@ export class Visual implements IVisual {
             if (n.hasTarget && visibleTargetAria !== 0) {
                 const pct = (visibleActual - visibleTargetAria) / visibleTargetAria * 100;
                 ariaParts.push((pct >= 0 ? this.t("UI_AriaAbove", "{0}% above target") : this.t("UI_AriaBelow", "{0}% below target"))
-                    .replace("{0}", Math.abs(pct).toFixed(1)));
+                    .replace("{0}", fmtNum(this.host, Math.abs(pct), "0.0")));
             }
 
             const g = this.svgEl("g", {
@@ -1611,7 +1636,7 @@ export class Visual implements IVisual {
                 width: n.width, height: n.height, rx: cornerRadius, fill: nodeFill, opacity: "0.95"
             });
             if (isHighContrast) {
-                rect.setAttribute("stroke", this.host.colorPalette.foreground.value);
+                rect.setAttribute("stroke", this.pal.foreground.value);
                 rect.setAttribute("stroke-width", "1.5");
             } else if (borderWidth > 0 || colorBorderByLevel) {
                 rect.setAttribute("stroke", effectiveBorderColor);
@@ -1632,7 +1657,7 @@ export class Visual implements IVisual {
                     g.appendChild(this.svgEl("rect", {
                         "aria-hidden": "true", x: ix - pad, y: iy - pad, width: imageSize + pad * 2, height: imageSize + pad * 2,
                         rx: radio ? radio + pad : 0,
-                        fill: isHighContrast ? this.host.colorPalette.background.value
+                        fill: isHighContrast ? this.pal.background.value
                             : (this.formattingSettings?.nodeCard?.imageBackgroundColor?.value?.value || "#FFFFFF")
                     }));
                 }
@@ -1654,7 +1679,7 @@ export class Visual implements IVisual {
             if (showStepNumber) {
                 g.appendChild(this.svgEl("text", {
                     "aria-hidden": "true", x: n.width - 6, y: 10, "text-anchor": "end",
-                    "font-size": Math.max(6, Math.round(badgeFontSize * 0.85)), "font-family": fontFamily, fill: nodeText, opacity: "0.7"
+                    "font-size": Math.max(this.minPx(), Math.round(badgeFontSize * 0.85)), "font-family": fontFamily, fill: nodeText, opacity: "0.7"
                 }, positionCode));
             }
 
@@ -1709,8 +1734,9 @@ export class Visual implements IVisual {
         const legendFieldNames = this.formattingSettings?.legendCard?.useFieldNames?.value ?? true;
         // La leyenda encoge con el diagrama al ajustarlo al visual, con el mismo suelo de 8 px.
         const legendFull = ptToPx(this.formattingSettings?.legendCard?.fontSize?.value ?? TEXT_DEFAULTS.legend);
-        const legendSize = Math.max(Math.min(8, legendFull), Math.round(legendFull * Math.min(1, this.fitScale, this.sizeScale()) * 10) / 10);
-        const legendColor = isHighContrast ? this.host.colorPalette.foreground.value
+        // tipografia: px (legendFull ya pasó por ptToPx; legendSize es px)
+        const legendSize = Math.max(Math.min(this.minPx(), legendFull), Math.round(legendFull * Math.min(1, this.fitScale, this.sizeScale()) * 10) / 10);
+        const legendColor = isHighContrast ? this.pal.foreground.value
             : (this.formattingSettings?.legendCard?.textColor?.value?.value || "#333333");
         const legendBg = panelBg;
         const nombreNivel = (li: number) => (legendFieldNames && this.levelNames[li])
@@ -1725,6 +1751,7 @@ export class Visual implements IVisual {
             legendEl = this.htmlEl("div", {
                 class: "flow-legend", role: "list", "aria-label": this.t("Obj_legendSettings", "Legend"),
                 style: `position:absolute;${lado}z-index:2;background:${legendBg};max-width:calc(100% - 8px);`
+                     // tipografia: px (legendSize ya en px)
                      + `font:${legendSize}px ${FONT_STACK};padding:4px 6px;color:${legendColor};`
                      + "display:flex;flex-wrap:wrap;row-gap:2px;box-sizing:border-box;"
             });
@@ -1745,8 +1772,8 @@ export class Visual implements IVisual {
 
         // Cabeceras de nivel: el nombre de cada campo encima (o a la izquierda) de su columna de nodos.
         const showHeaders = this.formattingSettings?.layoutCard?.showLevelHeaders?.value ?? false;
-        const headerSize = ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle);
-        const headerColor = isHighContrast ? this.host.colorPalette.foreground.value
+        const headerSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle));
+        const headerColor = isHighContrast ? this.pal.foreground.value
             : (this.formattingSettings?.layoutCard?.headerColor?.value?.value || "#4C566A");
         const headerEls: SVGElement[] = [];
         if (showHeaders) {
@@ -1803,14 +1830,14 @@ export class Visual implements IVisual {
                 barra.appendChild(pista);
                 barra.appendChild(this.htmlEl("div", {
                     style: "font-size:10px;color:#666;white-space:nowrap;"
-                }, `${this.formatValue(v.value, this.data.totalValue)} · ${pct.toFixed(1)}%`));
+                }, `${this.formatValue(v.value, this.data.totalValue)} · ${formatPercent(this.host, pct / 100, 1)}`));
                 row.appendChild(ruta);
                 row.appendChild(barra);
                 variantsPanelEl.appendChild(row);
             });
         }
 
-        const swimlaneLabelSize = ptToPx(this.formattingSettings?.swimlaneCard?.labelSize?.value ?? TEXT_DEFAULTS.smTitle);
+        const swimlaneLabelSize = Math.max(this.minPx(), ptToPx(this.formattingSettings?.swimlaneCard?.labelSize?.value ?? TEXT_DEFAULTS.smTitle));
         const swimlaneFontFamily = fontStack(this.fontValue(this.formattingSettings?.swimlaneCard?.fontFamily?.value));
         const swimlaneTextColor = this.formattingSettings?.swimlaneCard?.textColor?.value?.value || "#666666";
         const swimlaneBandOpacity = (this.formattingSettings?.swimlaneCard?.bandOpacity?.value ?? 6) / 100;
@@ -1871,7 +1898,7 @@ export class Visual implements IVisual {
             msvg.appendChild(this.svgEl("rect", { x: 0, y: 0, width: minimapW, height: minimapH, fill: "#f4f4f4" }));
             nodes.forEach(n => {
                 const color = isHighContrast
-                    ? this.host.colorPalette.foreground.value
+                    ? this.pal.foreground.value
                     : (colorByLevel ? levelColors[n.layer % levelColors.length] : defaultColor);
                 msvg.appendChild(this.svgEl("rect", {
                     x: n.x * this.minimapScale, y: n.y * this.minimapScale,
@@ -1896,6 +1923,7 @@ export class Visual implements IVisual {
                  + `background:${panelBg};width:max-content;`
         });
         const ts = this.toolbarSize();
+        // tipografia: cromo (barra de herramientas: tamaño propio en px, no texto del gráfico)
         const ESTILO_BOTON = `font:${ts}px ${FONT_STACK};padding:2px 8px;border:1px solid #ccc;`
                            + "border-radius:3px;cursor:pointer;";
         // Visual estrecho: solo Ajustar, para no tapar el diagrama.
@@ -1904,6 +1932,7 @@ export class Visual implements IVisual {
             barra.appendChild(this.htmlEl("input", {
                 type: "text", class: "flow-search", placeholder: this.t("UI_Search", "Search node..."),
                 "aria-label": this.t("UI_SearchAria", "Search node by name"),
+                // tipografia: cromo (barra de herramientas)
                 style: `font:${ts}px ${FONT_STACK};padding:2px 6px;border:1px solid #ccc;border-radius:3px;width:${ts * 9}px;`
             }));
         }
@@ -1912,11 +1941,13 @@ export class Visual implements IVisual {
         if (!estrecho && zoomBotones) {
             barra.appendChild(this.htmlEl("button", {
                 type: "button", class: "flow-zoom-out", title: this.t("UI_ZoomOut", "Zoom out"), "aria-label": this.t("UI_ZoomOut", "Zoom out"),
+                // tipografia: cromo (barra de herramientas)
                 style: `font:${ts + 2}px ${FONT_STACK};width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
                      + "border-radius:3px;background:#fff;cursor:pointer;"
             }, "−"));
             barra.appendChild(this.htmlEl("button", {
                 type: "button", class: "flow-zoom-in", title: this.t("UI_ZoomIn", "Zoom in"), "aria-label": this.t("UI_ZoomIn", "Zoom in"),
+                // tipografia: cromo (barra de herramientas)
                 style: `font:${ts + 2}px ${FONT_STACK};width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
                      + "border-radius:3px;background:#fff;cursor:pointer;"
             }, "+"));
@@ -2311,7 +2342,7 @@ export class Visual implements IVisual {
                         const variancePct = visibleTarget !== 0 ? ((actual - visibleTarget) / visibleTarget) * 100 : 0;
                         kpiItems.push(
                             { displayName: this.t("UI_Tip_Target", "Target"), value: this.formatValue(visibleTarget, this.data.totalValue) },
-                            { displayName: this.t("UI_Tip_Variance", "Variance"), value: `${variancePct >= 0 ? "+" : ""}${variancePct.toFixed(1)}%` }
+                            { displayName: this.t("UI_Tip_Variance", "Variance"), value: `${variancePct >= 0 ? "+" : ""}${formatPercent(this.host, variancePct / 100, 1)}` }
                         );
                     }
                     this.host.tooltipService.show({
@@ -2407,7 +2438,7 @@ export class Visual implements IVisual {
         const visible = (lg?.show?.value ?? true) && this.height >= 140
             && (this.formattingSettings?.dataPointCard?.colorByLevel?.value ?? true)
             && String(lg?.position?.value?.value ?? "bottomLeft") !== "topRight";
-        const px = Math.max(8, ptToPx(lg?.fontSize?.value ?? TEXT_DEFAULTS.legend) * this.sizeScale());
+        const px = Math.max(this.minPx(), ptToPx(lg?.fontSize?.value ?? TEXT_DEFAULTS.legend) * this.sizeScale());
         return visible ? Math.round(px * 1.5 + 10) : 0;
     }
     private toolbarH(): number { return this.toolbarShown() ? Math.round(this.toolbarSize() * 2.5) : 0; }
@@ -2481,7 +2512,7 @@ export class Visual implements IVisual {
             aplicar: nuevo => this.host.persistProperties(cambiosFormato(nuevo, objetos(), spec(), { style: { copyFormat: false } }) as unknown as powerbi.VisualObjectInstancesToPersist),
             cerrar: () => this.host.persistProperties({ merge: [{ objectName: "style", selector: null, properties: { copyFormat: false } }] })
         });
-        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
+        const pal = this.pal as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
         this.panelFormato.colores(pal?.isHighContrast ? { fondo: pal.background?.value || "#000", texto: pal.foreground?.value || "#FFF", borde: pal.foregroundSelected?.value || pal.foreground?.value || "#FFF" } : null);
         if (this.panelFormato.el.parentNode !== this.target) this.target.appendChild(this.panelFormato.el);
     }
@@ -2491,7 +2522,7 @@ export class Visual implements IVisual {
         const fs = this.formattingSettings;
         if (!this.editing || this.formatMode || !this.canInteract || this.panelFormato || !(fs?.styleCard?.guide?.value ?? true)
             || this.width < 380 || this.height < 240 || !this.svgRoot) return;
-        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
+        const pal = this.pal as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
         const hc = !!pal?.isHighContrast;
         const azul = hc ? (pal.foregroundSelected?.value || "#FFFF00") : "#2B6CB0";
         const fg = hc ? (pal.foreground?.value || "#FFF") : "";

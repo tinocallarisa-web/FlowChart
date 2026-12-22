@@ -12,7 +12,7 @@
  "UI_LandingStep1": "one field per step of the process, in order",
  "UI_LandingStep2": "sizes the links; without it, each row counts 1",
  "UI_LandingStep3": "then direction, link labels and level headers",
- "UI_LandingPro": "Swimlanes, the KPI badge, node images, color rules, collapse, search and the Variants panel.",
+ "UI_LandingPro": "Collection styles, swimlanes, the KPI badge, node images, color rules, collapse, search and the Variants panel.",
  "UI_LandingHelpTitle": "Help",
  "UI_LandingGuideSub": "support page",
  "UI_LandingProduct": "Product page",

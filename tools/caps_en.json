@@ -153,5 +153,12 @@
  "Prop_dataPoint_levelColor3": "Level 3 color",
  "Prop_dataPoint_levelColor4": "Level 4 color",
  "Prop_dataPoint_levelColor5": "Level 5 color",
- "Prop_dataPoint_levelColor6": "Level 6 color"
+ "Prop_dataPoint_levelColor6": "Level 6 color",
+ "Obj_accessibility": "Accessibility",
+ "Prop_accessibility_highContrast": "High contrast",
+ "Enum_accessibility_highContrast_Auto": "Automatic (Windows setting)",
+ "Enum_accessibility_highContrast_On": "On",
+ "Prop_accessibility_focusColor": "Keyboard focus color",
+ "Prop_accessibility_focusWidth": "Keyboard focus width",
+ "Prop_accessibility_minTextSize": "Minimum text size"
 }

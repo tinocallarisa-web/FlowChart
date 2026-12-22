@@ -490,5 +490,29 @@ export const I18N: Record<string, I18nCard> = {
                 "e": {}
             }
         }
+    },
+    "accessibility": {
+        "k": "Obj_accessibility",
+        "p": {
+            "highContrast": {
+                "k": "Prop_accessibility_highContrast",
+                "e": {
+                    "auto": "Enum_accessibility_highContrast_Auto",
+                    "on": "Enum_accessibility_highContrast_On"
+                }
+            },
+            "focusColor": {
+                "k": "Prop_accessibility_focusColor",
+                "e": {}
+            },
+            "focusWidth": {
+                "k": "Prop_accessibility_focusWidth",
+                "e": {}
+            },
+            "minTextSize": {
+                "k": "Prop_accessibility_minTextSize",
+                "e": {}
+            }
+        }
     }
 };

@@ -108,6 +108,10 @@ async def main():
         ("10_small_400x250", dataview(S, objects={"style": {"guide": False}}), 400, 250, {}),
         ("11_small_600x340", dataview(S, objects={"style": {"guide": False}}), 600, 340, {}),
         ("12_swim_signal", dataview(S, swim="Equipo", objects={"style": {"template": "signal"}}), 1100, 620, {}),
+        ("04_hc_forzado", dataview(S, objects={"accessibility": {"highContrast": "on"}}), 1100, 560, {}),
+        ("14_ar", dataview(S, objects={"style": {"template": "signal"}}), 1100, 560, {"loc": "ar-SA"}),
+        ("15_ja", dataview(S), 1100, 560, {"loc": "ja-JP"}),
+        ("16_ru", dataview(S, objects={"style": {"template": "terrace"}}), 1100, 560, {"loc": "ru-RU"}),
         ("13_copy_format", dataview(S, objects={"style": {"copyFormat": True}}), 1100, 560, {}),
     ]
     if "--free" in sys.argv:

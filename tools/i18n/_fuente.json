@@ -1,0 +1,658 @@
+{
+ "% of total": [
+  "Enum_linkSettings_labelContent_Percent",
+  "Enum_rules_basis_Share",
+  "UI_Tip_Share"
+ ],
+ "% vs target": [
+  "Enum_rules_basis_Variance"
+ ],
+ "A Base64 image per level, already in your model.": [
+  "Role_levelImages_Desc"
+ ],
+ "Accessibility": [
+  "Obj_accessibility"
+ ],
+ "Add a second field to Levels: a flow needs at least two steps.": [
+  "UI_NeedTwoLevels"
+ ],
+ "Aurora (Pro)": [
+  "Enum_style_template_Aurora"
+ ],
+ "Automatic (Windows setting)": [
+  "Enum_accessibility_highContrast_Auto"
+ ],
+ "Background": [
+  "Prop_layoutSettings_fillBackground"
+ ],
+ "Background color": [
+  "Prop_layoutSettings_backgroundColor"
+ ],
+ "Background grid": [
+  "Prop_layoutSettings_showGrid"
+ ],
+ "Badge background": [
+  "Prop_nodeSettings_badgeBackgroundColor"
+ ],
+ "Badge background opacity %": [
+  "Prop_nodeSettings_badgeBackgroundOpacity"
+ ],
+ "Badge font": [
+  "Prop_nodeSettings_badgeFontFamily"
+ ],
+ "Badge font size": [
+  "Prop_nodeSettings_badgeFontSize"
+ ],
+ "Badge text color": [
+  "Prop_nodeSettings_badgeTextColor"
+ ],
+ "Band 1 color": [
+  "Prop_swimlaneSettings_bandColor1"
+ ],
+ "Band 2 color": [
+  "Prop_swimlaneSettings_bandColor2"
+ ],
+ "Band 3 color": [
+  "Prop_swimlaneSettings_bandColor3"
+ ],
+ "Band 4 color": [
+  "Prop_swimlaneSettings_bandColor4"
+ ],
+ "Band opacity %": [
+  "Prop_swimlaneSettings_bandOpacity"
+ ],
+ "Bands by department, region or phase.": [
+  "Role_swimlane_Desc"
+ ],
+ "Base link width": [
+  "Prop_linkSettings_width"
+ ],
+ "Boardroom (Pro)": [
+  "Enum_style_template_Boardroom"
+ ],
+ "Border color": [
+  "Prop_nodeSettings_borderColor"
+ ],
+ "Border width": [
+  "Prop_nodeSettings_borderWidth"
+ ],
+ "Bottom left": [
+  "Enum_legendSettings_position_BottomLeft"
+ ],
+ "Bottom right": [
+  "Enum_legendSettings_position_BottomRight"
+ ],
+ "Circle": [
+  "Enum_nodeSettings_imageShape_Circle"
+ ],
+ "Classic": [
+  "Enum_style_template_Default"
+ ],
+ "Clean": [
+  "Enum_style_template_Clean"
+ ],
+ "Collapse {0}": [
+  "UI_Collapse"
+ ],
+ "Collection styles, swimlanes, the KPI badge, node images, color rules, collapse, search and the Variants panel.": [
+  "UI_LandingPro"
+ ],
+ "Color": [
+  "Prop_rules_rule1Color",
+  "Prop_rules_rule2Color",
+  "Prop_rules_rule3Color"
+ ],
+ "Color border by level": [
+  "Prop_nodeSettings_colorBorderByLevel"
+ ],
+ "Color nodes by level": [
+  "Prop_dataPoint_colorByLevel"
+ ],
+ "Color rules (Pro)": [
+  "Obj_rules"
+ ],
+ "Compact": [
+  "Enum_style_template_Compact"
+ ],
+ "Compact (1.2K / 3.4M)": [
+  "Enum_valueFormatSettings_format_Compact"
+ ],
+ "Compare": [
+  "Prop_rules_basis"
+ ],
+ "Condition": [
+  "Prop_rules_rule1Op",
+  "Prop_rules_rule2Op",
+  "Prop_rules_rule3Op"
+ ],
+ "Contrast": [
+  "Enum_style_template_Contrast"
+ ],
+ "Copy or paste format": [
+  "Prop_style_copyFormat"
+ ],
+ "Corner radius": [
+  "Prop_nodeSettings_cornerRadius"
+ ],
+ "Curvature": [
+  "Prop_linkSettings_curvature"
+ ],
+ "Data colors": [
+  "Obj_dataPoint"
+ ],
+ "Decimal places": [
+  "Prop_valueFormatSettings_decimals"
+ ],
+ "Default node color": [
+  "Prop_dataPoint_defaultColor"
+ ],
+ "Direction": [
+  "Prop_layoutSettings_direction"
+ ],
+ "Dominant path thickness x": [
+  "Prop_linkSettings_dominantEmphasis"
+ ],
+ "Drag one field per step into Levels, in order, plus a Value measure.": [
+  "UI_Step1Short"
+ ],
+ "Each node shows actual against target.": [
+  "Role_target_Desc"
+ ],
+ "Editorial (Pro)": [
+  "Enum_style_template_Editorial"
+ ],
+ "Expand {0}": [
+  "UI_Expand"
+ ],
+ "Extra values in the tooltip.": [
+  "Role_tooltips_Desc"
+ ],
+ "Fields:": [
+  "UI_GuideFields"
+ ],
+ "Fit": [
+  "UI_Fit"
+ ],
+ "Fit diagram to view": [
+  "UI_FitAria"
+ ],
+ "Fit large diagrams to the visual": [
+  "Prop_layoutSettings_fitOnLoad"
+ ],
+ "Flow Chart by TCViz": [
+  "UI_LandingTitle"
+ ],
+ "Flow Chart: {0} — part of the Pro plan, shown here as a watermarked preview on the largest nodes. Reading view shows the free result.": [
+  "UI_ProNotice"
+ ],
+ "Flow diagram with {0} nodes. Arrow keys move between steps; + and − zoom, 0 fits.": [
+  "UI_AriaDiagram"
+ ],
+ "Font family": [
+  "Prop_nodeSettings_fontFamily"
+ ],
+ "Get started": [
+  "UI_LandingSteps"
+ ],
+ "Greater than": [
+  "Enum_rules_rule1Op_Gt",
+  "Enum_rules_rule2Op_Gt",
+  "Enum_rules_rule3Op_Gt"
+ ],
+ "Grid color": [
+  "Prop_layoutSettings_gridColor"
+ ],
+ "Guide": [
+  "UI_LandingGuide"
+ ],
+ "Header color": [
+  "Prop_layoutSettings_headerColor"
+ ],
+ "Header size": [
+  "Prop_layoutSettings_headerSize"
+ ],
+ "Help": [
+  "UI_LandingHelpTitle"
+ ],
+ "Hide legend": [
+  "UI_HideLegend"
+ ],
+ "Hide level headers": [
+  "UI_HideHeaders"
+ ],
+ "Hide link labels": [
+  "UI_HideLinkLabels"
+ ],
+ "Hide step number": [
+  "UI_HideStep"
+ ],
+ "Hide tips (Format → Style template)": [
+  "UI_GuideClose"
+ ],
+ "Hide value badge": [
+  "UI_HideBadge"
+ ],
+ "High contrast": [
+  "Prop_accessibility_highContrast"
+ ],
+ "Highlight dominant path": [
+  "Prop_linkSettings_highlightDominant"
+ ],
+ "Highlight top end-to-end variant": [
+  "Prop_linkSettings_highlightTopVariant"
+ ],
+ "Image background": [
+  "Prop_nodeSettings_imageBackground"
+ ],
+ "Image background color": [
+  "Prop_nodeSettings_imageBackgroundColor"
+ ],
+ "Image shape": [
+  "Prop_nodeSettings_imageShape"
+ ],
+ "Image size": [
+  "Prop_nodeSettings_imageSize"
+ ],
+ "Inflow": [
+  "UI_Tip_Inflow"
+ ],
+ "KPI down color": [
+  "Prop_nodeSettings_kpiDownColor"
+ ],
+ "KPI up color": [
+  "Prop_nodeSettings_kpiUpColor"
+ ],
+ "Keyboard focus color": [
+  "Prop_accessibility_focusColor"
+ ],
+ "Keyboard focus width": [
+  "Prop_accessibility_focusWidth"
+ ],
+ "Label color": [
+  "Prop_linkSettings_labelColor",
+  "Prop_swimlaneSettings_textColor"
+ ],
+ "Label font": [
+  "Prop_swimlaneSettings_fontFamily"
+ ],
+ "Label shows": [
+  "Prop_linkSettings_labelContent"
+ ],
+ "Label size": [
+  "Prop_linkSettings_labelSize",
+  "Prop_nodeSettings_fontSize",
+  "Prop_swimlaneSettings_labelSize"
+ ],
+ "Layout": [
+  "Obj_layoutSettings"
+ ],
+ "Ledger (Pro)": [
+  "Enum_style_template_Ledger"
+ ],
+ "Left to right": [
+  "Enum_layoutSettings_direction_Horizontal"
+ ],
+ "Legend": [
+  "Obj_legendSettings"
+ ],
+ "Less than": [
+  "Enum_rules_rule1Op_Lt",
+  "Enum_rules_rule2Op_Lt",
+  "Enum_rules_rule3Op_Lt"
+ ],
+ "Level": [
+  "UI_Tip_Level"
+ ],
+ "Level 1 color": [
+  "Prop_dataPoint_levelColor1"
+ ],
+ "Level 2 color": [
+  "Prop_dataPoint_levelColor2"
+ ],
+ "Level 3 color": [
+  "Prop_dataPoint_levelColor3"
+ ],
+ "Level 4 color": [
+  "Prop_dataPoint_levelColor4"
+ ],
+ "Level 5 color": [
+  "Prop_dataPoint_levelColor5"
+ ],
+ "Level 6 color": [
+  "Prop_dataPoint_levelColor6"
+ ],
+ "Level headers": [
+  "Prop_layoutSettings_showLevelHeaders"
+ ],
+ "Level images (Pro)": [
+  "Role_levelImages"
+ ],
+ "Level {0}": [
+  "UI_Level"
+ ],
+ "Levels": [
+  "UI_LevelsShort"
+ ],
+ "Levels (drag one field per level, in order)": [
+  "Role_levels"
+ ],
+ "Link color": [
+  "Prop_linkSettings_color"
+ ],
+ "Link labels": [
+  "Prop_linkSettings_showLabels"
+ ],
+ "Links": [
+  "Obj_linkSettings"
+ ],
+ "Minimal": [
+  "Enum_style_template_Minimal"
+ ],
+ "Minimap": [
+  "Prop_layoutSettings_showMinimap"
+ ],
+ "Minimum text size": [
+  "Prop_accessibility_minTextSize"
+ ],
+ "Model format": [
+  "Enum_valueFormatSettings_format_Model"
+ ],
+ "No row has two or more levels filled in.": [
+  "UI_NoRows"
+ ],
+ "Node height": [
+  "Prop_nodeSettings_height"
+ ],
+ "Node value": [
+  "Enum_rules_basis_Value"
+ ],
+ "Node width": [
+  "Prop_nodeSettings_width"
+ ],
+ "Nodes": [
+  "Obj_nodeSettings"
+ ],
+ "Number format": [
+  "Prop_valueFormatSettings_format"
+ ],
+ "On": [
+  "Enum_accessibility_highContrast_On"
+ ],
+ "One field per step of the process, in order. Two levels at least.": [
+  "Role_levels_Desc"
+ ],
+ "Origin": [
+  "UI_Tip_Origin"
+ ],
+ "Outflow": [
+  "UI_Tip_Outflow"
+ ],
+ "Outline": [
+  "Enum_style_template_Outline"
+ ],
+ "Percent (12.3%)": [
+  "Enum_valueFormatSettings_format_Percent"
+ ],
+ "Plain (1234)": [
+  "Enum_valueFormatSettings_format_Plain"
+ ],
+ "Position": [
+  "Prop_legendSettings_position",
+  "UI_Tip_Position"
+ ],
+ "Prefix": [
+  "Prop_valueFormatSettings_prefix"
+ ],
+ "Pro preview": [
+  "UI_ProPreview"
+ ],
+ "Product page": [
+  "UI_LandingProduct"
+ ],
+ "Report theme": [
+  "Enum_style_template_Report"
+ ],
+ "Rounded": [
+  "Enum_nodeSettings_imageShape_Rounded"
+ ],
+ "Rule 1": [
+  "Prop_rules_rule1On"
+ ],
+ "Rule 2": [
+  "Prop_rules_rule2On"
+ ],
+ "Rule 3": [
+  "Prop_rules_rule3On"
+ ],
+ "Search node by name": [
+  "UI_SearchAria"
+ ],
+ "Search node...": [
+  "UI_Search"
+ ],
+ "Setup tips": [
+  "UI_GuideTitle"
+ ],
+ "Shadow blur": [
+  "Prop_nodeSettings_shadowBlur"
+ ],
+ "Shadow color": [
+  "Prop_nodeSettings_shadowColor"
+ ],
+ "Shadow offset X": [
+  "Prop_nodeSettings_shadowOffsetX"
+ ],
+ "Shadow offset Y": [
+  "Prop_nodeSettings_shadowOffsetY"
+ ],
+ "Shadow opacity %": [
+  "Prop_nodeSettings_shadowOpacity"
+ ],
+ "Show legend": [
+  "Prop_legendSettings_show",
+  "UI_ShowLegend"
+ ],
+ "Show level headers": [
+  "UI_ShowHeaders"
+ ],
+ "Show link labels": [
+  "UI_ShowLinkLabels"
+ ],
+ "Show node shadow": [
+  "Prop_nodeSettings_showShadow"
+ ],
+ "Show setup tips": [
+  "Prop_style_guide"
+ ],
+ "Show step number": [
+  "UI_ShowStep"
+ ],
+ "Show swimlane bands": [
+  "Prop_swimlaneSettings_show"
+ ],
+ "Show value badge": [
+  "UI_ShowBadge"
+ ],
+ "Show value badge in chip": [
+  "Prop_nodeSettings_showBadge"
+ ],
+ "Show:": [
+  "UI_GuideShow"
+ ],
+ "Signal (Pro)": [
+  "Enum_style_template_Signal"
+ ],
+ "Sizes the links. Without it, each row counts 1.": [
+  "Role_value_Desc"
+ ],
+ "Source": [
+  "UI_Tip_Source"
+ ],
+ "Spacing between levels": [
+  "Prop_layoutSettings_layerGap"
+ ],
+ "Spacing between nodes": [
+  "Prop_layoutSettings_nodeGap"
+ ],
+ "Square": [
+  "Enum_nodeSettings_imageShape_Square"
+ ],
+ "Step": [
+  "UI_Tip_Step"
+ ],
+ "Step number": [
+  "Prop_nodeSettings_showStepNumber"
+ ],
+ "Style template": [
+  "Obj_style"
+ ],
+ "Suffix": [
+  "Prop_valueFormatSettings_suffix"
+ ],
+ "Swimlane (Pro)": [
+  "Role_swimlane"
+ ],
+ "Swimlanes": [
+  "Obj_swimlaneSettings"
+ ],
+ "Target": [
+  "UI_Tip_Target"
+ ],
+ "Target (Pro)": [
+  "UI_TargetShort"
+ ],
+ "Target — KPI badge (Pro)": [
+  "Role_target"
+ ],
+ "Template": [
+  "Prop_style_template"
+ ],
+ "Terrace (Pro)": [
+  "Enum_style_template_Terrace"
+ ],
+ "Text color": [
+  "Prop_legendSettings_textColor",
+  "Prop_nodeSettings_textColor"
+ ],
+ "Text size": [
+  "Prop_legendSettings_fontSize"
+ ],
+ "Thousands (1,234)": [
+  "Enum_valueFormatSettings_format_Thousands"
+ ],
+ "To": [
+  "UI_Tip_To"
+ ],
+ "Toggle tooltips": [
+  "UI_TooltipsAria"
+ ],
+ "Toggle top variants panel": [
+  "UI_VariantsAria"
+ ],
+ "Toolbar": [
+  "Prop_layoutSettings_showToolbar"
+ ],
+ "Toolbar size": [
+  "Prop_layoutSettings_toolbarSize"
+ ],
+ "Tooltip fields (Pro)": [
+  "Role_tooltips"
+ ],
+ "Top right": [
+  "Enum_legendSettings_position_TopRight"
+ ],
+ "Top to bottom": [
+  "Enum_layoutSettings_direction_Vertical"
+ ],
+ "Top variant color": [
+  "Prop_linkSettings_topVariantColor"
+ ],
+ "Top variants (full paths)": [
+  "UI_TopVariants"
+ ],
+ "Try a style:": [
+  "UI_GuideStyle"
+ ],
+ "Use field names": [
+  "Prop_legendSettings_useFieldNames"
+ ],
+ "Value": [
+  "Enum_linkSettings_labelContent_Value",
+  "Prop_rules_rule1Value",
+  "Prop_rules_rule2Value",
+  "Prop_rules_rule3Value",
+  "Role_value"
+ ],
+ "Value and %": [
+  "Enum_linkSettings_labelContent_Both"
+ ],
+ "Value format": [
+  "Obj_valueFormatSettings"
+ ],
+ "Variance": [
+  "UI_Tip_Variance"
+ ],
+ "Variants": [
+  "UI_Variants"
+ ],
+ "Video": [
+  "UI_LandingVideo"
+ ],
+ "Where the volume goes, where it comes back and where it stops.": [
+  "UI_LandingTagline"
+ ],
+ "Zoom buttons": [
+  "Prop_layoutSettings_showZoomButtons"
+ ],
+ "Zoom in": [
+  "UI_ZoomIn"
+ ],
+ "Zoom out": [
+  "UI_ZoomOut"
+ ],
+ "color rules": [
+  "Feat_rules"
+ ],
+ "extra tooltips": [
+  "Feat_tooltips"
+ ],
+ "large-diagram tools": [
+  "Feat_tools"
+ ],
+ "node images": [
+  "Feat_images"
+ ],
+ "one field per step of the process, in order": [
+  "UI_LandingStep1"
+ ],
+ "rework": [
+  "UI_Rework"
+ ],
+ "sizes the links; without it, each row counts 1": [
+  "UI_LandingStep2"
+ ],
+ "style templates": [
+  "Feat_style"
+ ],
+ "support page": [
+  "UI_LandingGuideSub"
+ ],
+ "swimlanes": [
+  "Feat_swimlanes"
+ ],
+ "the KPI badge": [
+  "Feat_kpi"
+ ],
+ "then direction, link labels and level headers": [
+  "UI_LandingStep3"
+ ],
+ "{0} to {1}": [
+  "UI_AriaLink"
+ ],
+ "{0}% above target": [
+  "UI_AriaAbove"
+ ],
+ "{0}% below target": [
+  "UI_AriaBelow"
+ ]
+}
