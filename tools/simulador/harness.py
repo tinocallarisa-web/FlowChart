@@ -6,6 +6,10 @@ Carga la última build (.tmp/drop/visual.js) con un host simulado y un dataView 
 solo se ven en Desktop. La licencia se simula: Pro (build de test) o sin plan (build --free, vista previa en edición).
 
 Uso:  node build-test.js && python tools/simulador/harness.py [filtro]   → tools/simulador/capturas/*.png
+      node build-test.js && python tools/simulador/harness.py --ficha     → capturas/ficha_*.png para tools/gen_infographic.py
+--ficha: datos PÚBLICOS en inglés (FlowChart_Dataset.xlsx, Begudes Nord, de tools/datos_ejemplo.py), vista de lectura,
+style.guide = False, dpr 3 y pocos píxeles lógicos (rechazo 100.3.2.2 del Treemap: texto legible). Con la build _test (Pro
+forzado) ninguna captura lleva la marca de agua «Pro preview».
 """
 import asyncio, csv, io, json, os, sys
 from playwright.async_api import async_playwright
@@ -69,6 +73,53 @@ def dataview(rows, niveles=("Level1", "Level2", "Level3", "Level4"), valor="Litr
     return {"metadata": {"columns": cols, "objects": objects or {}}, "table": {"columns": cols, "rows": data}}
 
 
+def ficha_dv(objects=None, target=False, swim=False, imagenes=False, tips=False):
+    """FlowChart_Dataset.xlsx agregado como lo manda Power BI: una fila por combinación de agrupaciones, medidas sumadas."""
+    import openpyxl
+    ws = openpyxl.load_workbook(os.path.join(ROOT, "FlowChart_Dataset.xlsx"), read_only=True)["Flows"]
+    it = ws.iter_rows(values_only=True)
+    head = list(next(it))
+    rows = [dict(zip(head, r)) for r in it if r[0]]
+    niveles = ["Plant", "Route", "Channel", "Outlet"]
+    grupos = niveles + (["Team"] if swim else [])
+    medidas = ["Liters"] + (["Target"] if target else []) + (["Units", "Revenue"] if tips else [])
+    agg = {}
+    for r in rows:
+        k = tuple(r[g] for g in grupos)
+        a = agg.setdefault(k, {m: 0.0 for m in medidas} | {n + "Image": r[n + "Image"] for n in niveles})
+        for m in medidas: a[m] += float(r[m])
+    cols, idx = [], 0
+    def col(name, roles, measure=False, fmt=None):
+        nonlocal idx
+        c = {"displayName": name, "queryName": "T." + name, "roles": roles, "index": idx, "isMeasure": measure}
+        if fmt: c["format"] = fmt
+        cols.append(c); idx += 1
+    for n in niveles: col(n, {"levels": True})
+    col("Liters", {"value": True}, True, "#,0")
+    if target: col("Target", {"target": True}, True, "#,0")
+    if swim: col("Team", {"swimlane": True})
+    if tips:
+        col("Units", {"tooltips": True}, True, "#,0"); col("Revenue", {"tooltips": True}, True, "#,0")
+    if imagenes:
+        for n in niveles: col(n + "Image", {"levelImages": True}, True)
+    data = []
+    for k, a in agg.items():
+        f = list(k[:4]) + [round(a["Liters"], 1)]
+        if target: f.append(round(a["Target"], 1))
+        if swim: f.append(k[4])
+        if tips: f += [round(a["Units"], 1), round(a["Revenue"], 1)]
+        if imagenes: f += [a[n + "Image"] for n in niveles]
+        data.append(f)
+    obj = {"style": {"guide": False}}
+    for c, v in (objects or {}).items(): obj[c] = {**obj.get(c, {}), **v}
+    return {"metadata": {"columns": cols, "objects": obj}, "table": {"columns": cols, "rows": data}}
+
+
+async def clic(pg, sel):
+    await pg.click(sel)
+    await pg.wait_for_timeout(350)
+
+
 async def shot(browser, name, dv, W, H, view=1, dpr=2, loc=None, hc=False, pal=None, accion=None):
     pg = await browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=dpr)
     errs = []
@@ -94,7 +145,13 @@ async def shot(browser, name, dv, W, H, view=1, dpr=2, loc=None, hc=False, pal=N
     ev = await pg.evaluate("() => __ev.join('')")
     info = await pg.evaluate("""() => { const t = [...document.querySelectorAll('.flow-node text')].map(e => parseFloat(e.getAttribute('font-size')));
         const svg = document.querySelector('svg'); const z = svg ? svg.getBoundingClientRect().width / (svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal.width || 1 : 1) : 0;
-        const lg = document.querySelector('[style*="flex-wrap:wrap"]'); return { etiqueta: Math.max(0, ...t), escala: Math.round(z*100)/100, leyenda: lg ? getComputedStyle(lg).fontSize : '-' }; }""")
+        const lg = document.querySelector('[style*="flex-wrap:wrap"]');
+        let min = 99; document.querySelectorAll('#host *').forEach(el => { if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+            const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).display === 'none' || el.closest('[style*="display:none"]')) return;
+            const svg = el.closest('svg'); let f = parseFloat(getComputedStyle(el).fontSize);
+            if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) f *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+            min = Math.min(min, f); });
+        return { etiqueta: Math.max(0, ...t), escala: Math.round(z*100)/100, leyenda: lg ? getComputedStyle(lg).fontSize : '-', minimo: Math.round(min*10)/10 }; }""")
     await pg.close()
     print(f"  {name:28s} {W}x{H}  eventos {ev}  {json.dumps(info)}  {'ERRORES: ' + '; '.join(errs[:3]) if errs else ''}")
 
@@ -120,11 +177,51 @@ async def main():
         ("19_minimal_oscuro", dataview(S, objects={"style": {"template": "minimal", "guide": False}, "dataPoint": {"defaultColor": {"solid": {"color": "#1F2A37"}}}}), 1100, 560, {}),
         ("13_copy_format", dataview(S, objects={"style": {"copyFormat": True}}), 1100, 560, {}),
     ]
-    if "--free" in sys.argv:
+    if "--ficha" in sys.argv:
+        F = ficha_dv
+        # Letra del visual algo mayor y niveles más juntos: el diagrama cabe a más escala y el texto se lee en la ficha.
+        SIN = {"layoutSettings": {"showMinimap": False, "showToolbar": False, "layerGap": 56, "nodeGap": 14},
+               "nodeSettings": {"fontSize": 11, "badgeFontSize": 10, "width": 112, "height": 42},
+               "legendSettings": {"fontSize": 10}, "linkSettings": {"labelSize": 10}, "swimlaneSettings": {"labelSize": 11}}
+        def con(base, **extra):
+            o = {k: dict(v) for k, v in base.items()}
+            for c, v in extra.items(): o[c] = {**o.get(c, {}), **v}
+            return o
+        ETQ = con(SIN, linkSettings={"showLabels": True, "labelContent": "value", "labelSize": 10},
+                  layoutSettings={"showLevelHeaders": True, "headerSize": 11, "layerGap": 90})
+        REGLA = {"basis": "variance", "rule1On": True, "rule1Op": "lt", "rule1Value": -5, "rule1Color": {"solid": {"color": "#C0392B"}}}
+        async def variantes(pg):
+            await clic(pg, ".flow-variants-toggle")
+            await clic(pg, ".flow-variant-row[data-variant-index='0']")
+        # En las imágenes que se ven a menos escala, sin número de paso (la letra más pequeña del visual).
+        PEQ = con(SIN, nodeSettings={"showStepNumber": False})
+        # Infografías (se ven a menos de 1:1): letra aún mayor y nodos más juntos.
+        GRANDE = con(PEQ, nodeSettings={"fontSize": 13, "badgeFontSize": 12, "height": 48, "width": 100})
+        CENTRAL = con(GRANDE, linkSettings={"showLabels": True, "labelContent": "value", "labelSize": 12}, legendSettings={"show": False},
+                      layoutSettings={"showLevelHeaders": True, "headerSize": 13, "layerGap": 120, "nodeGap": 4})
+        casos = [
+            # Infografía Free: imagen central, ancha y baja como su hueco (852 x 292), con cabeceras de nivel y etiquetas
+            ("ficha_central", F(CENTRAL), 940, 322, {}),
+            # Infografía Pro: los mismos datos, sin y con licencia
+            ("ficha_free", F(con(GRANDE, layoutSettings={"layerGap": 36, "nodeGap": 6}, legendSettings={"fontSize": 12})), 680, 440, {}),
+            ("ficha_pro", F(con(GRANDE, rules=REGLA, layoutSettings={"layerGap": 36, "nodeGap": 6}, legendSettings={"fontSize": 12}, swimlaneSettings={"labelSize": 13}),
+                            target=True, swim=True, imagenes=True), 680, 440, {}),
+            # Capturas: una idea cada una (hueco de 970 x 590 a 1366 x 768: 720 x 436 lógicos, escala 1,35)
+            ("ficha_flujo", F(ETQ), 720, 436, {}),
+            ("ficha_kpi", F(con(SIN, rules=REGLA), target=True), 720, 436, {}),
+            ("ficha_variants", F(con(SIN, layoutSettings={"showToolbar": True})), 720, 436, {"accion": variantes}),
+        ]
+        # Los tres tamaños, a la misma escala en la imagen (OKviz D06)
+        for t, (w, h) in {"l": (600, 340), "m": (480, 280), "s": (380, 220)}.items():
+            casos.append(("ficha_size_" + t, F(PEQ), w, h, {}))
+        for st in ("boardroom", "terrace"):
+            casos.append(("ficha_style_" + st, F(con(GRANDE, style={"template": st}, layoutSettings={"layerGap": 36, "nodeGap": 6})), 560, 440, {}))
+        casos = [(n, d, W, H, {"view": 0, "dpr": 3, **kw}) for n, d, W, H, kw in casos]
+    elif "--free" in sys.argv:
         casos = [("20_free_edit_aurora", dataview(S, objects={"style": {"template": "aurora"}}), 1100, 560, {}),
                  ("21_free_read_aurora", dataview(S, objects={"style": {"template": "aurora"}}), 1100, 560, {"view": 0}),
                  ("22_free_swim", dataview(S, swim="Equipo"), 1100, 620, {})]
-    for st in () if "--free" in sys.argv else ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"):
+    for st in () if ("--free" in sys.argv or "--ficha" in sys.argv) else ("boardroom", "ledger", "editorial", "signal", "aurora", "terrace"):
         casos.append(("05_style_" + st, dataview(S, objects={"style": {"template": st}}), 1100, 560, {}))
     async with async_playwright() as p:
         b = await p.chromium.launch()

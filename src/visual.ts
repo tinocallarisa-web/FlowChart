@@ -1021,6 +1021,8 @@ export class Visual implements IVisual {
                 if (hasTargetVal) {
                     child.targetValue += targetVal;
                     child.hasTarget = true;
+                    // El nodo raíz también lleva insignia: su objetivo es la suma de las filas que salen de él.
+                    if (i === 0) { parent.targetValue += targetVal; parent.hasTarget = true; }
                 }
                 if (!child.originLabels.includes(parent.label)) {
                     child.originLabels.push(parent.label);
@@ -1372,6 +1374,7 @@ export class Visual implements IVisual {
                 this.visibleOutValue.set(from, (this.visibleOutValue.get(from) || 0) + rc.value);
                 this.visibleInValue.set(to, (this.visibleInValue.get(to) || 0) + rc.value);
                 this.visibleTargetValue.set(to, (this.visibleTargetValue.get(to) || 0) + rc.targetValue);
+                if (i === 0) this.visibleTargetValue.set(from, (this.visibleTargetValue.get(from) || 0) + rc.targetValue);
             }
         });
         links = links.filter(l => (this.edgeVisibleValue.get(l.id) || 0) > 0);

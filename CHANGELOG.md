@@ -23,6 +23,7 @@ All notable changes to the Flow Chart Power BI custom visual are documented here
 
 ### Fixed
 - **Tooltip fields (Pro):** a measure in *Tooltip fields* showed the value of one row, unformatted. It now shows the total of every row behind the node or link, in the measure's own format and the report's language.
+- **KPI badge (Pro):** the first-level nodes had no badge. They now show their value against the sum of the targets below them.
 - **High contrast:** node labels were drawn in the background color and could not be seen; they now use the system foreground color.
 - **Tooltips:** the native switch *Format → General → Tooltips* now turns them off. Before, only the tooltip button of the toolbar did, so with the toolbar hidden they could not be turned off.
 
