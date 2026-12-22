@@ -221,6 +221,7 @@ export class Visual implements IVisual {
     /** Texto de los nodos según el color de cada nodo: con Report theme y los estilos, si el autor no fijó el color. */
     private autoNodeText = false;
     private autoBadgeText = false;
+    private keepTemplateText = false;
     private loc: powerbi.extensibility.ILocalizationManager;
     /** Formato desde el lienzo (on-object): en modo formato el clic elige qué formatear, no filtra datos. */
     public visualOnObjectFormatting: powerbi.extensibility.visual.VisualOnObjectFormatting;
@@ -699,7 +700,10 @@ export class Visual implements IVisual {
         const hc = !!this.pal.isHighContrast;
         this.look = !hc && STYLE_TOKENS[tpl] ? STYLE_TOKENS[tpl] : null;
         const sinFijar = (obj: string, prop: string) => this.explicitProps?.[obj]?.[prop] === undefined;
-        this.autoNodeText = !hc && (tpl === "report" || !!this.look) && sinFijar("nodeSettings", "textColor");
+        // Texto automático sobre el relleno: en todas las plantillas si el autor no fijó el color. En Report theme y en la
+        // colección se elige siempre el de más contraste; en las clásicas se respeta su color mientras se lea (≥ 4,5:1).
+        this.autoNodeText = !hc && sinFijar("nodeSettings", "textColor");
+        this.keepTemplateText = tpl !== "report" && !this.look;
         this.autoBadgeText = this.autoNodeText && sinFijar("nodeSettings", "badgeTextColor");
         const P: Record<string, [string, string, unknown][]> = {
             clean: [["linkSettings", "color", "#D8DEE9"], ["linkSettings", "highlightDominant", false], ["nodeSettings", "cornerRadius", 12],
@@ -794,7 +798,11 @@ export class Visual implements IVisual {
     }
 
     /** Texto legible sobre un relleno: oscuro sobre colores claros, blanco sobre oscuros. */
-    private contrastText(fill: string): string {
+    private contrastText(fill: string, preferido?: string): string {
+        if (preferido && this.keepTemplateText && /^#[0-9a-f]{6}$/i.test(preferido)) {
+            const a = luminance(fill), b = luminance(preferido);
+            if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5) return preferido;
+        }
         const oscuro = this.look && luminance(this.look.text) < 0.2 ? this.look.text : "#1F2328";
         const l = luminance(fill);
         const conBlanco = 1.05 / (l + 0.05), conOscuro = (l + 0.05) / (luminance(oscuro) + 0.05);
@@ -1574,7 +1582,7 @@ export class Visual implements IVisual {
                 ? this.pal.background.value
                 : (reglaColor ?? (colorByLevel ? levelColors[n.layer % levelColors.length] : defaultColor));
             n.displayColor = nodeFill;
-            const nodeText = this.autoNodeText ? this.contrastText(nodeFill) : textColor;
+            const nodeText = this.autoNodeText ? this.contrastText(nodeFill, textColor) : textColor;
             const effectiveBorderColor = colorBorderByLevel ? levelColors[n.layer % levelColors.length] : borderColor;
             const nodeStroke = isHighContrast
                 ? `stroke="${this.pal.foreground.value}" stroke-width="1.5"`
@@ -1601,7 +1609,7 @@ export class Visual implements IVisual {
                 const kpiColor = isUp ? kpiUpColor : kpiDownColor;
                 const pillFill = isKpi ? this.hexToRgba(kpiColor, 0.85) : this.hexToRgba(badgeBackgroundColor, badgeBackgroundOpacity);
                 const showPill = isKpi || badgeBackgroundOpacity > 0;
-                const textFill = isHighContrast ? this.pal.foreground.value : isKpi ? "#FFFFFF" : (this.autoBadgeText && badgeBackgroundOpacity < 0.5 ? nodeText : badgeTextColor);
+                const textFill = isHighContrast ? this.pal.foreground.value : isKpi ? "#FFFFFF" : (this.autoBadgeText && badgeBackgroundOpacity < 0.5 ? (this.keepTemplateText ? this.contrastText(nodeFill, badgeTextColor) : nodeText) : badgeTextColor);
                 if (showPill) {
                     const textW = this.measureTextWidth(badgeText, badgeFontSize, badgeFontFamily);
                     const padX = 6;

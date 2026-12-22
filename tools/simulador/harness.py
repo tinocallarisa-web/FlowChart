@@ -116,6 +116,8 @@ async def main():
         ("15_ja", dataview(S), 1100, 560, {"loc": "ja-JP"}),
         ("16_ru", dataview(S, objects={"style": {"template": "terrace"}}), 1100, 560, {"loc": "ru-RU"}),
         ("17_imagenes_vertical", dataview(S, imagenes=True, objects={"style": {"guide": False}, "layoutSettings": {"direction": "vertical"}}), 1300, 660, {}),
+        ("18_outline_niveles", dataview(S, objects={"style": {"template": "outline", "guide": False}, "dataPoint": {"colorByLevel": True}}), 1100, 560, {}),
+        ("19_minimal_oscuro", dataview(S, objects={"style": {"template": "minimal", "guide": False}, "dataPoint": {"defaultColor": {"solid": {"color": "#1F2A37"}}}}), 1100, 560, {}),
         ("13_copy_format", dataview(S, objects={"style": {"copyFormat": True}}), 1100, 560, {}),
     ]
     if "--free" in sys.argv:
