@@ -2326,7 +2326,8 @@ export class Visual implements IVisual {
         });
 
         this.svgRoot.addEventListener("mousemove", (e: MouseEvent) => {
-            if (!this.tooltipsEnabled) return;
+            // Dos interruptores: el nativo (Formato → General → Tooltips, tooltipService.enabled()) y el botón de la barra.
+            if (!this.tooltipsEnabled || !this.host.tooltipService.enabled()) return;
             const nodeEl = (e.target as Element).closest(".flow-node") as SVGGElement;
             const linkEl = (e.target as Element).closest(".flow-link") as SVGPathElement;
 
