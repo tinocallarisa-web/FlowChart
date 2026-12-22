@@ -71,9 +71,44 @@
                     "type": {
                         "enumeration": [
                             {
+                                "value": "report",
+                                "displayName": "Report theme",
+                                "displayNameKey": "Enum_style_template_Report"
+                            },
+                            {
                                 "value": "default",
-                                "displayName": "Default",
+                                "displayName": "Classic",
                                 "displayNameKey": "Enum_style_template_Default"
+                            },
+                            {
+                                "value": "boardroom",
+                                "displayName": "Boardroom (Pro)",
+                                "displayNameKey": "Enum_style_template_Boardroom"
+                            },
+                            {
+                                "value": "ledger",
+                                "displayName": "Ledger (Pro)",
+                                "displayNameKey": "Enum_style_template_Ledger"
+                            },
+                            {
+                                "value": "editorial",
+                                "displayName": "Editorial (Pro)",
+                                "displayNameKey": "Enum_style_template_Editorial"
+                            },
+                            {
+                                "value": "signal",
+                                "displayName": "Signal (Pro)",
+                                "displayNameKey": "Enum_style_template_Signal"
+                            },
+                            {
+                                "value": "aurora",
+                                "displayName": "Aurora (Pro)",
+                                "displayNameKey": "Enum_style_template_Aurora"
+                            },
+                            {
+                                "value": "terrace",
+                                "displayName": "Terrace (Pro)",
+                                "displayNameKey": "Enum_style_template_Terrace"
                             },
                             {
                                 "value": "clean",
@@ -106,6 +141,13 @@
                 "guide": {
                     "displayName": "Show setup tips",
                     "displayNameKey": "Prop_style_guide",
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "copyFormat": {
+                    "displayName": "Copy or paste format",
+                    "displayNameKey": "Prop_style_copyFormat",
                     "type": {
                         "bool": true
                     }
@@ -275,33 +317,9 @@
                     "displayName": "Font family",
                     "displayNameKey": "Prop_nodeSettings_fontFamily",
                     "type": {
-                        "enumeration": [
-                            {
-                                "value": "'Segoe UI',sans-serif",
-                                "displayName": "Segoe UI",
-                                "displayNameKey": "Enum_nodeSettings_fontFamily_SegoeUIsansserif"
-                            },
-                            {
-                                "value": "Arial,sans-serif",
-                                "displayName": "Arial",
-                                "displayNameKey": "Enum_nodeSettings_fontFamily_Arialsansserif"
-                            },
-                            {
-                                "value": "Calibri,sans-serif",
-                                "displayName": "Calibri",
-                                "displayNameKey": "Enum_nodeSettings_fontFamily_Calibrisansserif"
-                            },
-                            {
-                                "value": "Georgia,serif",
-                                "displayName": "Georgia",
-                                "displayNameKey": "Enum_nodeSettings_fontFamily_Georgiaserif"
-                            },
-                            {
-                                "value": "Consolas,monospace",
-                                "displayName": "Consolas",
-                                "displayNameKey": "Enum_nodeSettings_fontFamily_Consolasmonospace"
-                            }
-                        ]
+                        "formatting": {
+                            "fontFamily": true
+                        }
                     }
                 },
                 "fontSize": {
@@ -342,33 +360,9 @@
                     "displayName": "Badge font",
                     "displayNameKey": "Prop_nodeSettings_badgeFontFamily",
                     "type": {
-                        "enumeration": [
-                            {
-                                "value": "'Segoe UI',sans-serif",
-                                "displayName": "Segoe UI",
-                                "displayNameKey": "Enum_nodeSettings_badgeFontFamily_SegoeUIsansserif"
-                            },
-                            {
-                                "value": "Arial,sans-serif",
-                                "displayName": "Arial",
-                                "displayNameKey": "Enum_nodeSettings_badgeFontFamily_Arialsansserif"
-                            },
-                            {
-                                "value": "Calibri,sans-serif",
-                                "displayName": "Calibri",
-                                "displayNameKey": "Enum_nodeSettings_badgeFontFamily_Calibrisansserif"
-                            },
-                            {
-                                "value": "Georgia,serif",
-                                "displayName": "Georgia",
-                                "displayNameKey": "Enum_nodeSettings_badgeFontFamily_Georgiaserif"
-                            },
-                            {
-                                "value": "Consolas,monospace",
-                                "displayName": "Consolas",
-                                "displayNameKey": "Enum_nodeSettings_badgeFontFamily_Consolasmonospace"
-                            }
-                        ]
+                        "formatting": {
+                            "fontFamily": true
+                        }
                     }
                 },
                 "badgeFontSize": {
@@ -901,33 +895,9 @@
                     "displayName": "Label font",
                     "displayNameKey": "Prop_swimlaneSettings_fontFamily",
                     "type": {
-                        "enumeration": [
-                            {
-                                "value": "'Segoe UI',sans-serif",
-                                "displayName": "Segoe UI",
-                                "displayNameKey": "Enum_swimlaneSettings_fontFamily_SegoeUIsansserif"
-                            },
-                            {
-                                "value": "Arial,sans-serif",
-                                "displayName": "Arial",
-                                "displayNameKey": "Enum_swimlaneSettings_fontFamily_Arialsansserif"
-                            },
-                            {
-                                "value": "Calibri,sans-serif",
-                                "displayName": "Calibri",
-                                "displayNameKey": "Enum_swimlaneSettings_fontFamily_Calibrisansserif"
-                            },
-                            {
-                                "value": "Georgia,serif",
-                                "displayName": "Georgia",
-                                "displayNameKey": "Enum_swimlaneSettings_fontFamily_Georgiaserif"
-                            },
-                            {
-                                "value": "Consolas,monospace",
-                                "displayName": "Consolas",
-                                "displayNameKey": "Enum_swimlaneSettings_fontFamily_Consolasmonospace"
-                            }
-                        ]
+                        "formatting": {
+                            "fontFamily": true
+                        }
                     }
                 },
                 "textColor": {

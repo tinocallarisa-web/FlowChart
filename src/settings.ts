@@ -1,6 +1,7 @@
 "use strict";
 
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 
 import FormattingSettingsCard = formattingSettings.SimpleCard;
 import FormattingSettingsSlice = formattingSettings.Slice;
@@ -9,13 +10,10 @@ import FormattingSettingsModel = formattingSettings.Model;
 // Los textos van en inglés; la traducción la aplica Visual.localizeModel() con las claves de src/i18n.ts
 // (generadas desde tools/gen_capabilities.py, que es la fuente de capabilities.json).
 
-const FONTS = [
-    { value: "'Segoe UI',sans-serif", displayName: "Segoe UI" },
-    { value: "Arial,sans-serif", displayName: "Arial" },
-    { value: "Calibri,sans-serif", displayName: "Calibri" },
-    { value: "Georgia,serif", displayName: "Georgia" },
-    { value: "Consolas,monospace", displayName: "Consolas" }
-];
+// Tamaños de texto en pt (tabla común de la colección, src/comun/tipografia.ts); al pintar se pasan a px con ptToPx().
+// Fuentes con el selector nativo (FontPicker) desde 1.3.0.0: los valores guardados de la lista antigua siguen valiendo.
+const font = (name: string, displayName: string) =>
+    new formattingSettings.FontPicker({ name, displayName, value: FONT_STACK });
 const color = (name: string, displayName: string, value: string) =>
     new formattingSettings.ColorPicker({ name, displayName, value: { value } });
 const num = (name: string, displayName: string, value: number) =>
@@ -25,8 +23,17 @@ const toggle = (name: string, displayName: string, value: boolean) =>
 const pick = (name: string, displayName: string, items: { value: string; displayName: string }[], value = 0) =>
     new formattingSettings.ItemDropdown({ name, displayName, items, value: items[value] });
 
+// "report" va primero: es el valor por defecto desde 1.3.0.0. "default" se queda con su valor interno (informes guardados)
+// y se muestra como Classic. Los seis de la colección son Pro; las cinco plantillas propias siguen gratis.
 export const TEMPLATES = [
-    { value: "default", displayName: "Default" },
+    { value: "report", displayName: "Report theme" },
+    { value: "default", displayName: "Classic" },
+    { value: "boardroom", displayName: "Boardroom (Pro)" },
+    { value: "ledger", displayName: "Ledger (Pro)" },
+    { value: "editorial", displayName: "Editorial (Pro)" },
+    { value: "signal", displayName: "Signal (Pro)" },
+    { value: "aurora", displayName: "Aurora (Pro)" },
+    { value: "terrace", displayName: "Terrace (Pro)" },
     { value: "clean", displayName: "Clean" },
     { value: "outline", displayName: "Outline" },
     { value: "contrast", displayName: "Contrast" },
@@ -37,9 +44,11 @@ export const TEMPLATES = [
 class StyleCardSettings extends FormattingSettingsCard {
     template = pick("template", "Template", TEMPLATES);
     guide = toggle("guide", "Show setup tips", true);
+    // 1.3: abre el panel de copiar y pegar formato (src/comun/plantilla.ts). Se apaga solo al aplicar o cerrar.
+    copyFormat = toggle("copyFormat", "Copy or paste format", false);
     name: string = "style";
     displayName: string = "Style template";
-    slices: Array<FormattingSettingsSlice> = [this.template, this.guide];
+    slices: Array<FormattingSettingsSlice> = [this.template, this.copyFormat, this.guide];
 }
 
 class DataPointCardSettings extends FormattingSettingsCard {
@@ -64,13 +73,13 @@ class NodeCardSettings extends FormattingSettingsCard {
     width = num("width", "Node width", 140);
     height = num("height", "Node height", 36);
     cornerRadius = num("cornerRadius", "Corner radius", 6);
-    fontFamily = pick("fontFamily", "Font family", FONTS);
-    fontSize = num("fontSize", "Label size", 12);
+    fontFamily = font("fontFamily", "Font family");
+    fontSize = num("fontSize", "Label size", TEXT_DEFAULTS.dataLabel);
     textColor = color("textColor", "Text color", "#FFFFFF");
     showStepNumber = toggle("showStepNumber", "Step number", true);
     showBadge = toggle("showBadge", "Show value badge in chip", true);
-    badgeFontFamily = pick("badgeFontFamily", "Badge font", FONTS);
-    badgeFontSize = num("badgeFontSize", "Badge font size", 9);
+    badgeFontFamily = font("badgeFontFamily", "Badge font");
+    badgeFontSize = num("badgeFontSize", "Badge font size", TEXT_DEFAULTS.note);
     badgeTextColor = color("badgeTextColor", "Badge text color", "#FFFFFF");
     badgeBackgroundColor = color("badgeBackgroundColor", "Badge background", "#000000");
     badgeBackgroundOpacity = num("badgeBackgroundOpacity", "Badge background opacity %", 0);
@@ -139,7 +148,7 @@ class LinkCardSettings extends FormattingSettingsCard {
         { value: "percent", displayName: "% of total" },
         { value: "both", displayName: "Value and %" }
     ]);
-    labelSize = num("labelSize", "Label size", 9);
+    labelSize = num("labelSize", "Label size", TEXT_DEFAULTS.dataLabel);
     labelColor = color("labelColor", "Label color", "#4C566A");
 
     name: string = "linkSettings";
@@ -184,8 +193,8 @@ class RulesCardSettings extends FormattingSettingsCard {
 
 class SwimlaneCardSettings extends FormattingSettingsCard {
     show = toggle("show", "Show swimlane bands", true);
-    labelSize = num("labelSize", "Label size", 11);
-    fontFamily = pick("fontFamily", "Label font", FONTS);
+    labelSize = num("labelSize", "Label size", TEXT_DEFAULTS.smTitle);
+    fontFamily = font("fontFamily", "Label font");
     textColor = color("textColor", "Label color", "#666666");
     bandColor1 = color("bandColor1", "Band 1 color", "#2B6CB0");
     bandColor2 = color("bandColor2", "Band 2 color", "#3E9C5B");
@@ -209,7 +218,7 @@ class LegendCardSettings extends FormattingSettingsCard {
         { value: "topRight", displayName: "Top right" }
     ]);
     useFieldNames = toggle("useFieldNames", "Use field names", true);
-    fontSize = num("fontSize", "Text size", 11);
+    fontSize = num("fontSize", "Text size", TEXT_DEFAULTS.legend);
     textColor = color("textColor", "Text color", "#333333");
 
     name: string = "legendSettings";
@@ -230,7 +239,7 @@ class LayoutCardSettings extends FormattingSettingsCard {
     toolbarSize = num("toolbarSize", "Toolbar size", 12);
     showMinimap = toggle("showMinimap", "Minimap", true);
     showLevelHeaders = toggle("showLevelHeaders", "Level headers", false);
-    headerSize = num("headerSize", "Header size", 11);
+    headerSize = num("headerSize", "Header size", TEXT_DEFAULTS.axisTitle);
     headerColor = color("headerColor", "Header color", "#4C566A");
     fillBackground = toggle("fillBackground", "Background", false);
     backgroundColor = color("backgroundColor", "Background color", "#FFFFFF");

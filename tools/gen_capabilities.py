@@ -16,6 +16,7 @@ NUM = {"numeric": True}
 BOOL = {"bool": True}
 TEXT = {"text": True}
 FSIZE = {"formatting": {"fontSize": True}}
+FFAM = {"formatting": {"fontFamily": True}}
 
 
 def enum(items):
@@ -35,9 +36,13 @@ ROLES = [
 OBJECTS = OD([
     ("general", (None, [("formatString", {"formatting": {"formatString": True}}, None)])),
     ("style", ("Style template", [
-        ("template", enum([("default", "Default"), ("clean", "Clean"), ("outline", "Outline"), ("contrast", "Contrast"),
+        ("template", enum([("report", "Report theme"), ("default", "Classic"),
+                           ("boardroom", "Boardroom (Pro)"), ("ledger", "Ledger (Pro)"), ("editorial", "Editorial (Pro)"),
+                           ("signal", "Signal (Pro)"), ("aurora", "Aurora (Pro)"), ("terrace", "Terrace (Pro)"),
+                           ("clean", "Clean"), ("outline", "Outline"), ("contrast", "Contrast"),
                            ("compact", "Compact"), ("minimal", "Minimal")]), "Template"),
         ("guide", BOOL, "Show setup tips"),
+        ("copyFormat", BOOL, "Copy or paste format"),
     ])),
     ("layoutSettings", ("Layout", [
         ("direction", enum([("horizontal", "Left to right"), ("vertical", "Top to bottom")]), "Direction"),
@@ -58,9 +63,9 @@ OBJECTS = OD([
     ])),
     ("nodeSettings", ("Nodes", [
         ("width", NUM, "Node width"), ("height", NUM, "Node height"), ("cornerRadius", NUM, "Corner radius"),
-        ("fontFamily", enum(FONTS), "Font family"), ("fontSize", FSIZE, "Label size"), ("textColor", COLOR, "Text color"),
+        ("fontFamily", FFAM, "Font family"), ("fontSize", FSIZE, "Label size"), ("textColor", COLOR, "Text color"),
         ("showStepNumber", BOOL, "Step number"),
-        ("showBadge", BOOL, "Show value badge in chip"), ("badgeFontFamily", enum(FONTS), "Badge font"),
+        ("showBadge", BOOL, "Show value badge in chip"), ("badgeFontFamily", FFAM, "Badge font"),
         ("badgeFontSize", NUM, "Badge font size"), ("badgeTextColor", COLOR, "Badge text color"),
         ("badgeBackgroundColor", COLOR, "Badge background"), ("badgeBackgroundOpacity", NUM, "Badge background opacity %"),
         ("kpiUpColor", COLOR, "KPI up color"), ("kpiDownColor", COLOR, "KPI down color"),
@@ -94,7 +99,7 @@ OBJECTS = OD([
         ("rule3Value", NUM, "Value"), ("rule3Color", COLOR, "Color"),
     ])),
     ("swimlaneSettings", ("Swimlanes", [
-        ("show", BOOL, "Show swimlane bands"), ("labelSize", NUM, "Label size"), ("fontFamily", enum(FONTS), "Label font"),
+        ("show", BOOL, "Show swimlane bands"), ("labelSize", NUM, "Label size"), ("fontFamily", FFAM, "Label font"),
         ("textColor", COLOR, "Label color"), ("bandColor1", COLOR, "Band 1 color"), ("bandColor2", COLOR, "Band 2 color"),
         ("bandColor3", COLOR, "Band 3 color"), ("bandColor4", COLOR, "Band 4 color"), ("bandOpacity", NUM, "Band opacity %"),
     ])),

@@ -11,6 +11,10 @@ import "./../style/visual.less";
 import { I18N } from "./i18n";
 import { STRINGS } from "./strings";
 import { LANDING_ICON } from "./landingIcon";
+import { createProWatermark, renderProWatermark } from "./comun/watermark";
+import { styleSeriesColor } from "./comun/paleta";
+import { FONT_STACK, fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
+import { PanelFormato, cambiosFormato, crearPanelFormato, especificarFormato } from "./comun/plantilla";
 
 const URL_GUIDE = "https://tinocallarisa-web.github.io/FlowChart/support.html";
 const URL_PRODUCT = "https://tcviz.com/product/flow-chart/?ref=visual-flowchart";
@@ -128,6 +132,34 @@ const IMAGE_SIZE = 24;
 const IMAGE_PADDING = 8;
 const LEVEL_PALETTE = ["#2B6CB0", "#3E9C5B", "#D9A441", "#8E5FC4", "#C9524A", "#0E9AA7"];
 
+/**
+ * Estilos de la colección (mismos tokens que Sankey, KPI Card, Treemap, Marimekko y Stacked Column): una página se lee
+ * como un solo informe. Report theme y Classic gratis; los seis, Pro con vista previa. Un estilo solo rellena lo que el
+ * autor no ha tocado. Alto contraste manda sobre el estilo.
+ */
+const PRO_STYLES = ["boardroom", "ledger", "editorial", "signal", "aurora", "terrace"];
+interface StyleTokens { bg: string; text: string; axis: string; grid: string; plan: string; up: string; down: string; series: string[]; font?: string; grad?: string; }
+const STYLE_TOKENS: Record<string, StyleTokens> = {
+    boardroom: { bg: "#16263D", text: "#F2F0E8", axis: "#9FB0C6", grid: "#2A3E5C", plan: "#6FCF97", up: "#6FCF97", down: "#EB8A7B", series: ["#C9A45C", "#8FB8E8", "#EB8A7B", "#6FCF97", "#C5D3E3"] },
+    ledger: { bg: "#FBF8EF", text: "#231F16", axis: "#6E6652", grid: "#D9D2BE", plan: "#946A10", up: "#2F6B3B", down: "#A32A2A", series: ["#7A1F1F", "#3A3528", "#2F6B3B", "#946A10", "#B7AD92"], font: "Georgia, serif" },
+    editorial: { bg: "#FFFFFF", text: "#111111", axis: "#5F5F5F", grid: "#E2E2E2", plan: "#111111", up: "#111111", down: "#D7263D", series: ["#D7263D", "#111111", "#5F5F5F", "#BDBDBD", "#8C1C2B"], font: "Georgia, serif" },
+    signal: { bg: "#FFFFFF", text: "#14202B", axis: "#566472", grid: "#D9DEE4", plan: "#B7791F", up: "#1F7A4D", down: "#C0392B", series: ["#1F7A4D", "#14202B", "#B7791F", "#C0392B", "#9AA5B1"] },
+    aurora: { bg: "#10395E", text: "#FFFFFF", axis: "#C5D3E3", grid: "#3A5C7E", plan: "#FFD27D", up: "#7CE7D0", down: "#FF9DB0", series: ["#7CE7D0", "#FFD27D", "#FF9DB0", "#9DB7FF", "#C5D3E3"], grad: "linear-gradient(135deg, #1B1147, #10395E 50%, #0B5A5E)" },
+    terrace: { bg: "#FBF5EC", text: "#3A2A1E", axis: "#7A6450", grid: "#E5D6C2", plan: "#5E7128", up: "#5E7128", down: "#B5372A", series: ["#B5532A", "#5E7128", "#B5782A", "#B5372A", "#C9A77E"] },
+};
+/** Cuántos colores del tema se piden (claves fijas, siempre en el mismo orden: el color sale del nombre, no del orden). */
+const THEME_SLOTS = 6;
+
+/** Luminancia relativa de un color #RGB/#RRGGBB (0 negro … 1 blanco). */
+function luminance(hex: string): number {
+    const h = String(hex || "").replace("#", "");
+    const f = h.length === 3 ? h.split("").map(c => c + c).join("") : h.slice(0, 6);
+    const n = parseInt(f, 16);
+    if (!Number.isFinite(n)) return 0;
+    const l = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+
 export class Visual implements IVisual {
     private target: HTMLElement;
     private host: IVisualHost;
@@ -174,7 +206,17 @@ export class Visual implements IVisual {
     private licenseIconTimer: number | null = null;
     private noticeShown = false;
     private watermarkEl: HTMLDivElement | null = null;
-    private watermarkWhy: HTMLDivElement | null = null;
+    private panelFormato: PanelFormato | null = null;
+    /** Escala del último ajuste automático al visual (1 si cabe): la leyenda encoge con ella. */
+    private fitScale = 1;
+    private lastObjects: powerbi.DataViewObjects | undefined;
+    /** Estilo de la colección que se dibuja (null: Report theme, Classic, las plantillas propias o alto contraste). */
+    private look: StyleTokens | null = null;
+    /** El autor ha elegido un estilo Pro (se dibuje o no). */
+    private styleRequested = false;
+    /** Texto de los nodos según el color de cada nodo: con Report theme y los estilos, si el autor no fijó el color. */
+    private autoNodeText = false;
+    private autoBadgeText = false;
     private loc: powerbi.extensibility.ILocalizationManager;
     /** Formato desde el lienzo (on-object): en modo formato el clic elige qué formatear, no filtra datos. */
     public visualOnObjectFormatting: powerbi.extensibility.visual.VisualOnObjectFormatting;
@@ -299,6 +341,7 @@ export class Visual implements IVisual {
             options.dataViews && options.dataViews[0]
         );
         this.explicitProps = options.dataViews?.[0]?.metadata?.objects ?? {};
+        this.lastObjects = options.dataViews?.[0]?.metadata?.objects;
         this.applyTemplate();
         this.localizeModel();
 
@@ -432,48 +475,21 @@ export class Visual implements IVisual {
         return this.editing && this.licenseResolved && !this.licenseEnvUnsupported;
     }
 
-    /** La marca solo aparece si hay alguna funcion Pro realmente pedida. */
+    /** La marca solo aparece si hay alguna funcion Pro realmente pedida. Pieza común: src/comun/watermark.ts. */
     private updateWatermark(): void {
-        if (!this.watermarkEl) {
-            this.watermarkEl = document.createElement("div");
-            this.watermarkEl.setAttribute("aria-hidden", "true");
-            this.watermarkEl.style.cssText =
-                "position:absolute;left:0;top:0;right:0;bottom:0;display:none;" +
-                "align-items:center;justify-content:center;flex-direction:column;" +
-                "text-align:center;pointer-events:none;z-index:5;" +
-                "font-family:'Segoe UI',sans-serif;font-weight:700;letter-spacing:0.06em;" +
-                "color:#FFFFFF;opacity:0.72;transform:rotate(-20deg);" +
-                "text-shadow:0 0 3px rgba(46,52,64,0.95),0 2px 6px rgba(46,52,64,0.75);";
-            const titulo = document.createElement("div");
-            titulo.textContent = this.t("UI_ProPreview", "Pro preview");
-            this.watermarkWhy = document.createElement("div");
-            this.watermarkEl.appendChild(titulo);
-            this.watermarkEl.appendChild(this.watermarkWhy);
-            if (getComputedStyle(this.target).position === "static") {
-                this.target.style.position = "relative";
-            }
-        }
-        // El render reconstruye el contenido, asi que la marca se reinserta: encenderla
-        // sobre un nodo desconectado no pinta nada.
-        if (this.watermarkEl.parentNode !== this.target) {
-            this.target.appendChild(this.watermarkEl);
-        }
+        if (getComputedStyle(this.target).position === "static") this.target.style.position = "relative";
+        // El render reconstruye el contenido, así que la marca se reinserta: encenderla sobre un nodo desconectado no pinta nada.
+        if (!this.watermarkEl) this.watermarkEl = createProWatermark(this.target);
+        else if (this.watermarkEl.parentNode !== this.target) this.target.appendChild(this.watermarkEl);
         const activa = !this.isPro && this.proNow() && this.attemptedPro.length > 0;
-        this.watermarkEl.style.display = activa ? "flex" : "none";
-        if (!activa) { return; }
-
-        const etiquetas = this.attemptedPro.length <= 2
-            ? this.attemptedPro
-            : this.attemptedPro.slice(0, 2).concat([`+${this.attemptedPro.length - 2}`]);
-        if (this.watermarkWhy) { this.watermarkWhy.textContent = etiquetas.join(" · "); }
-
-        const size = Math.round(Math.max(26, Math.min(88, this.width / 7.5, this.height / 3.5)));
-        this.watermarkEl.style.fontSize = `${size}px`;
-        if (this.watermarkWhy) {
-            this.watermarkWhy.style.cssText =
-                `font-size:${Math.round(size * 0.32)}px;font-weight:600;`
-                + "margin-top:0.25em;opacity:0.95;";
-        }
+        if (!activa) { renderProWatermark(this.watermarkEl, null); return; }
+        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
+        renderProWatermark(this.watermarkEl, {
+            width: this.width, height: this.height,
+            title: this.t("UI_ProPreview", "Pro preview"),
+            features: this.attemptedPro,
+            highContrast: pal?.isHighContrast ? { foreground: pal.foreground?.value || "#FFFFFF", background: pal.background?.value || "#000000" } : null,
+        });
     }
 
     private cancelLicenseIcon(): void {
@@ -545,7 +561,7 @@ export class Visual implements IVisual {
         while (this.target.firstChild) { this.target.removeChild(this.target.firstChild); }
         this.svgRoot = null;
         this.attemptedPro = [];
-        if (this.watermarkEl) { this.watermarkEl.style.display = "none"; }
+        if (this.watermarkEl) renderProWatermark(this.watermarkEl, null);
         const w = this.width || this.target.clientWidth || 0, h = this.height || this.target.clientHeight || 0;
         const size = (w >= 560 && h >= 300) ? "l" : (w >= 320 && h >= 200) ? "m" : "s";
         const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string } };
@@ -614,7 +630,7 @@ export class Visual implements IVisual {
             const chip = mk("span", "cl-chip", "Pro");
             if (hc) { chip.style.background = "transparent"; chip.style.border = "1px solid " + fg; }
             pro.appendChild(chip);
-            pro.appendChild(mk("span", "", this.t("UI_LandingPro", "Swimlanes, the KPI badge, node images, color rules, collapse, search and the Variants panel.")));
+            pro.appendChild(mk("span", "", this.t("UI_LandingPro", "Collection styles, swimlanes, the KPI badge, node images, color rules, collapse, search and the Variants panel.")));
             pasos.appendChild(pro);
         }
         cols.appendChild(pasos);
@@ -665,11 +681,19 @@ export class Visual implements IVisual {
 
     /**
      * Plantillas de estilo: rellenan solo los ajustes que el autor no ha tocado (los que no están en metadata.objects).
-     * "default" no cambia nada: es el aspecto de siempre.
+     * "report" (por defecto desde 1.3) toma los colores del tema del informe; "default" es Classic, el aspecto de siempre;
+     * los seis de la colección son Pro (vista previa con marca de agua en edición; sin licencia se dibuja Report theme).
      */
     private applyTemplate(): void {
         const fs = this.formattingSettings;
-        const tpl = String(fs?.styleCard?.template?.value?.value ?? "default");
+        const pedido = String(fs?.styleCard?.template?.value?.value ?? "report");
+        this.styleRequested = PRO_STYLES.indexOf(pedido) >= 0;
+        const tpl = this.styleRequested && !this.proNow() ? "report" : pedido;
+        const hc = !!this.host.colorPalette.isHighContrast;
+        this.look = !hc && STYLE_TOKENS[tpl] ? STYLE_TOKENS[tpl] : null;
+        const sinFijar = (obj: string, prop: string) => this.explicitProps?.[obj]?.[prop] === undefined;
+        this.autoNodeText = !hc && (tpl === "report" || !!this.look) && sinFijar("nodeSettings", "textColor");
+        this.autoBadgeText = this.autoNodeText && sinFijar("nodeSettings", "badgeTextColor");
         const P: Record<string, [string, string, unknown][]> = {
             clean: [["linkSettings", "color", "#D8DEE9"], ["linkSettings", "highlightDominant", false], ["nodeSettings", "cornerRadius", 12],
                     ["nodeSettings", "showShadow", true], ["nodeSettings", "shadowBlur", 6], ["nodeSettings", "shadowOpacity", 18],
@@ -679,14 +703,14 @@ export class Visual implements IVisual {
                       ["linkSettings", "color", "#C9CFDB"]],
             contrast: [["dataPoint", "colorByLevel", false], ["dataPoint", "defaultColor", "#1F2A37"], ["nodeSettings", "textColor", "#FFFFFF"],
                        ["nodeSettings", "badgeTextColor", "#E5E9F0"], ["linkSettings", "color", "#5FA8F5"], ["linkSettings", "topVariantColor", "#F5A623"]],
-            compact: [["nodeSettings", "height", 28], ["nodeSettings", "fontSize", 11], ["nodeSettings", "badgeFontSize", 8],
+            compact: [["nodeSettings", "height", 28], ["nodeSettings", "fontSize", 8], ["nodeSettings", "badgeFontSize", 7],
                       ["nodeSettings", "showBadge", false], ["nodeSettings", "showStepNumber", false],
                       ["layoutSettings", "nodeGap", 12], ["layoutSettings", "layerGap", 70]],
             minimal: [["dataPoint", "colorByLevel", false], ["dataPoint", "defaultColor", "#ECEFF4"], ["nodeSettings", "textColor", "#2E3440"],
                       ["nodeSettings", "badgeTextColor", "#4C566A"], ["nodeSettings", "showStepNumber", false], ["linkSettings", "color", "#C9CFDB"],
                       ["linkSettings", "highlightDominant", false], ["legendSettings", "show", false]],
         };
-        const lista = P[tpl];
+        const lista = this.look ? this.styleFills(this.look) : tpl === "report" ? this.themeFills() : P[tpl];
         if (!lista || !fs) return;
         const porNombre: Record<string, unknown> = {};
         for (const c of fs.cards as unknown as { name: string; slices: { name: string }[] }[]) porNombre[c.name] = c;
@@ -699,6 +723,54 @@ export class Visual implements IVisual {
             else if (s.items) s.value = s.items.find(i => i.value === val) ?? s.value;
             else s.value = val;
         }
+    }
+
+    /** Valor de un FontPicker (cadena) o de la lista antigua ({ value }) de los informes guardados antes de 1.3. */
+    private fontValue(v: unknown): string {
+        const raw = v && typeof v === "object" ? (v as { value?: unknown }).value : v;
+        return typeof raw === "string" ? raw : "";
+    }
+
+    /** Fuente de los nodos: la del panel, si no la del estilo, si no la de la colección. */
+    private nodeFont(): string {
+        return fontStack(this.fontValue(this.formattingSettings?.nodeCard?.fontFamily?.value));
+    }
+
+    /** Report theme: colores del tema del informe para niveles, nodo por defecto y bandas. */
+    private themeFills(): [string, string, unknown][] {
+        const pal: string[] = [];
+        for (let k = 0; k < THEME_SLOTS; k++) pal.push(this.host.colorPalette.getColor("fc-slot-" + k).value);
+        const out: [string, string, unknown][] = [["dataPoint", "defaultColor", pal[0]]];
+        pal.forEach((c, i) => out.push(["dataPoint", "levelColor" + (i + 1), c]));
+        pal.slice(0, 4).forEach((c, i) => out.push(["swimlaneSettings", "bandColor" + (i + 1), c]));
+        return out;
+    }
+
+    /** Un estilo de la colección traducido a los ajustes de Flow Chart. */
+    private styleFills(k: StyleTokens): [string, string, unknown][] {
+        const out: [string, string, unknown][] = [
+            ["dataPoint", "defaultColor", k.series[0]],
+            ["linkSettings", "color", k.axis], ["linkSettings", "labelColor", k.axis], ["linkSettings", "topVariantColor", k.plan],
+            ["nodeSettings", "kpiUpColor", k.up], ["nodeSettings", "kpiDownColor", k.down],
+            ["layoutSettings", "headerColor", k.axis], ["layoutSettings", "gridColor", k.grid],
+            ["layoutSettings", "fillBackground", true], ["layoutSettings", "backgroundColor", k.bg],
+            ["legendSettings", "textColor", k.text], ["swimlaneSettings", "textColor", k.axis],
+        ];
+        for (let i = 0; i < 6; i++) out.push(["dataPoint", "levelColor" + (i + 1), styleSeriesColor(k.series, i)]);
+        for (let i = 0; i < 4; i++) out.push(["swimlaneSettings", "bandColor" + (i + 1), k.series[i]]);
+        if (k.font) {
+            const f = k.font;
+            out.push(["nodeSettings", "fontFamily", f], ["nodeSettings", "badgeFontFamily", f], ["swimlaneSettings", "fontFamily", f]);
+        }
+        return out;
+    }
+
+    /** Texto legible sobre un relleno: oscuro sobre colores claros, blanco sobre oscuros. */
+    private contrastText(fill: string): string {
+        const oscuro = this.look && luminance(this.look.text) < 0.2 ? this.look.text : "#1F2328";
+        const l = luminance(fill);
+        const conBlanco = 1.05 / (l + 0.05), conOscuro = (l + 0.05) / (luminance(oscuro) + 0.05);
+        return conBlanco >= conOscuro ? "#FFFFFF" : oscuro;
     }
 
     private measureTextWidth(text: string, fontSize: number, fontFamily: string): number {
@@ -772,6 +844,7 @@ export class Visual implements IVisual {
         const pideReglas = this.rulesActive();
 
         this.attemptedPro = [];
+        if (this.styleRequested) { this.attemptedPro.push(this.t("Feat_style", "style templates")); }
         if (pideSwimlane) { this.attemptedPro.push(this.t("Feat_swimlanes", "swimlanes")); }
         if (pideDiagramaGrande) { this.attemptedPro.push(this.t("Feat_tools", "large-diagram tools")); }
         if (pideImagenes) { this.attemptedPro.push(this.t("Feat_images", "node images")); }
@@ -815,8 +888,8 @@ export class Visual implements IVisual {
         const swimlaneSeen = new Map<string, Set<string>>();
         const rowChains: RowChain[] = [];
 
-        const fontSize = this.formattingSettings?.nodeCard?.fontSize?.value ?? 12;
-        const fontFamily = this.formattingSettings?.nodeCard?.fontFamily?.value?.value?.toString() ?? "'Segoe UI',sans-serif";
+        const fontSize = ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel);
+        const fontFamily = this.nodeFont();
         const minWidth = this.formattingSettings?.nodeCard?.width?.value ?? NODE_MIN_WIDTH;
         const nodeHeight = this.formattingSettings?.nodeCard?.height?.value ?? NODE_HEIGHT;
         const imageSize = this.formattingSettings?.nodeCard?.imageSize?.value ?? IMAGE_SIZE;
@@ -1179,13 +1252,13 @@ export class Visual implements IVisual {
 
         // Hueco para las cabeceras de nivel: arriba en horizontal, a la izquierda en vertical.
         if (this.formattingSettings?.layoutCard?.showLevelHeaders?.value) {
-            const hs = this.formattingSettings?.layoutCard?.headerSize?.value ?? 11;
+            const hs = ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle);
             if (isHorizontal) {
                 const pad = hs + 16;
                 nodes.forEach(n => { n.y += pad; });
                 this.swimlaneBands.forEach(b => { b.start += pad; b.end += pad; });
             } else {
-                const ff = this.formattingSettings?.nodeCard?.fontFamily?.value?.value?.toString() ?? "'Segoe UI',sans-serif";
+                const ff = this.nodeFont();
                 const pad = Math.ceil(Math.max(0, ...this.levelNames.map(s => this.measureTextWidth(s, hs, ff)))) + 18;
                 nodes.forEach(n => { n.x += pad; });
                 this.swimlaneBands.forEach(b => { b.start += pad; b.end += pad; });
@@ -1279,15 +1352,16 @@ export class Visual implements IVisual {
         const conFondo = !!this.formattingSettings?.layoutCard?.fillBackground?.value;
         const fondo = this.formattingSettings?.layoutCard?.backgroundColor?.value?.value || "#FFFFFF";
         const panelBg = isHighContrast ? this.host.colorPalette.background.value : (conFondo ? this.hexToRgba(fondo, 0.92) : "transparent");
-        this.target.style.background = isHighContrast ? this.host.colorPalette.background.value : (conFondo ? fondo : "transparent");
+        const grad = this.look?.grad && this.explicitProps?.["layoutSettings"]?.["backgroundColor"] === undefined ? this.look.grad : null;
+        this.target.style.background = isHighContrast ? this.host.colorPalette.background.value : (conFondo ? (grad ?? fondo) : "transparent");
         const linkColor = isHighContrast
             ? this.host.colorPalette.foreground.value
             : (this.formattingSettings?.linkCard?.color?.value?.value || "#B7C0D8");
         const linkWidthBase = this.formattingSettings?.linkCard?.width?.value ?? 2;
         const curvature = this.formattingSettings?.linkCard?.curvature?.value ?? 0.5;
         const cornerRadius = this.formattingSettings?.nodeCard?.cornerRadius?.value ?? 6;
-        const fontFamily = this.formattingSettings?.nodeCard?.fontFamily?.value?.value?.toString() ?? "'Segoe UI',sans-serif";
-        const fontSize = this.formattingSettings?.nodeCard?.fontSize?.value ?? 12;
+        const fontFamily = this.nodeFont();
+        const fontSize = ptToPx(this.formattingSettings?.nodeCard?.fontSize?.value ?? TEXT_DEFAULTS.dataLabel);
         const textColor = isHighContrast ? this.host.colorPalette.background.value : (this.formattingSettings?.nodeCard?.textColor?.value?.value || "#FFFFFF");
 
         const highlightDominant = this.formattingSettings?.linkCard?.highlightDominant?.value ?? true;
@@ -1314,7 +1388,7 @@ export class Visual implements IVisual {
         let backEdgeCount = 0;
         const showLinkLabels = this.formattingSettings?.linkCard?.showLabels?.value ?? false;
         const labelContent = String(this.formattingSettings?.linkCard?.labelContent?.value?.value ?? "value");
-        const linkLabelSize = this.formattingSettings?.linkCard?.labelSize?.value ?? 9;
+        const linkLabelSize = ptToPx(this.formattingSettings?.linkCard?.labelSize?.value ?? TEXT_DEFAULTS.dataLabel);
         const linkLabelColor = isHighContrast ? this.host.colorPalette.foreground.value
             : (this.formattingSettings?.linkCard?.labelColor?.value?.value || "#4C566A");
         const linkLabels: SVGElement[] = [];
@@ -1380,7 +1454,7 @@ export class Visual implements IVisual {
                     const lbl = this.svgEl("text", {
                         "aria-hidden": "true", class: "flow-link-label", x: mx, y: my, dy: "-0.35em", "text-anchor": "middle",
                         "font-size": linkLabelSize, "font-family": fontFamily, fill: linkLabelColor,
-                        "paint-order": "stroke", stroke: isHighContrast ? this.host.colorPalette.background.value : "#FFFFFF",
+                        "paint-order": "stroke", stroke: isHighContrast ? this.host.colorPalette.background.value : (conFondo ? fondo : "#FFFFFF"),
                         "stroke-width": 3, "stroke-linejoin": "round"
                     }, txt);
                     this.subSelectable(lbl, "linkLabels", this.t("Prop_linkSettings_showLabels", "Link labels"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -1416,8 +1490,8 @@ export class Visual implements IVisual {
         });
 
         const showBadge = this.formattingSettings?.nodeCard?.showBadge?.value ?? true;
-        const badgeFontFamily = this.formattingSettings?.nodeCard?.badgeFontFamily?.value?.value?.toString() ?? fontFamily;
-        const badgeFontSize = this.formattingSettings?.nodeCard?.badgeFontSize?.value ?? Math.max(8, fontSize - 3);
+        const badgeFontFamily = fontStack(this.fontValue(this.formattingSettings?.nodeCard?.badgeFontFamily?.value) || this.fontValue(this.formattingSettings?.nodeCard?.fontFamily?.value));
+        const badgeFontSize = ptToPx(this.formattingSettings?.nodeCard?.badgeFontSize?.value ?? TEXT_DEFAULTS.note);
         const badgeTextColor = this.formattingSettings?.nodeCard?.badgeTextColor?.value?.value || textColor;
         const badgeBackgroundColor = this.formattingSettings?.nodeCard?.badgeBackgroundColor?.value?.value || "#000000";
         const badgeBackgroundOpacity = (this.formattingSettings?.nodeCard?.badgeBackgroundOpacity?.value ?? 0) / 100;
@@ -1471,6 +1545,7 @@ export class Visual implements IVisual {
                 ? this.host.colorPalette.background.value
                 : (reglaColor ?? (colorByLevel ? levelColors[n.layer % levelColors.length] : defaultColor));
             n.displayColor = nodeFill;
+            const nodeText = this.autoNodeText ? this.contrastText(nodeFill) : textColor;
             const effectiveBorderColor = colorBorderByLevel ? levelColors[n.layer % levelColors.length] : borderColor;
             const nodeStroke = isHighContrast
                 ? `stroke="${this.host.colorPalette.foreground.value}" stroke-width="1.5"`
@@ -1497,7 +1572,7 @@ export class Visual implements IVisual {
                 const kpiColor = isUp ? kpiUpColor : kpiDownColor;
                 const pillFill = isKpi ? this.hexToRgba(kpiColor, 0.85) : this.hexToRgba(badgeBackgroundColor, badgeBackgroundOpacity);
                 const showPill = isKpi || badgeBackgroundOpacity > 0;
-                const textFill = isKpi ? "#FFFFFF" : badgeTextColor;
+                const textFill = isKpi ? "#FFFFFF" : (this.autoBadgeText && badgeBackgroundOpacity < 0.5 ? nodeText : badgeTextColor);
                 if (showPill) {
                     const textW = this.measureTextWidth(badgeText, badgeFontSize, badgeFontFamily);
                     const padX = 6;
@@ -1579,14 +1654,14 @@ export class Visual implements IVisual {
             if (showStepNumber) {
                 g.appendChild(this.svgEl("text", {
                     "aria-hidden": "true", x: n.width - 6, y: 10, "text-anchor": "end",
-                    "font-size": 9, "font-family": fontFamily, fill: textColor, opacity: "0.7"
+                    "font-size": Math.max(6, Math.round(badgeFontSize * 0.85)), "font-family": fontFamily, fill: nodeText, opacity: "0.7"
                 }, positionCode));
             }
 
             g.appendChild(this.svgEl("text", {
                 "aria-hidden": "true", x: labelCenterX, y: labelY, dy: "0.35em",
                 "text-anchor": "middle", "font-size": fontSize,
-                "font-family": fontFamily, fill: textColor
+                "font-family": fontFamily, fill: nodeText
             }, n.label));
 
             badgeEls.forEach(e => g.appendChild(e));
@@ -1621,7 +1696,10 @@ export class Visual implements IVisual {
         if (fitOnLoad && this.dataKey !== this.fittedKey && this.width > 0 && this.height > 0) {
             this.fittedKey = this.dataKey;
             const escala = Math.min(this.width / maxX, (this.height - this.toolbarH() - this.legendReserve()) / maxY);
-            this.zoomScale = escala < 1 ? Math.max(0.35, escala) : 1;
+            // Norma de la colección (KPI Card, Likert): el diagrama encoge ENTERO con el visual, sin cambiar la disposición ni
+            // quitar nada, hasta 0,4; por debajo, barras de desplazamiento y minimapa. "Ajustar" en la barra sí baja de ahí.
+            this.zoomScale = escala < 1 ? Math.max(0.4, escala) : 1;
+            this.fitScale = this.zoomScale;
         }
         const svgWidth = maxX * this.zoomScale;
         const svgHeight = maxY * this.zoomScale;
@@ -1629,7 +1707,9 @@ export class Visual implements IVisual {
         const showLegend = (this.formattingSettings?.legendCard?.show?.value ?? true) && this.height >= 140;
         const legendPos = String(this.formattingSettings?.legendCard?.position?.value?.value ?? "bottomLeft");
         const legendFieldNames = this.formattingSettings?.legendCard?.useFieldNames?.value ?? true;
-        const legendSize = this.formattingSettings?.legendCard?.fontSize?.value ?? 11;
+        // La leyenda encoge con el diagrama al ajustarlo al visual, con el mismo suelo de 8 px.
+        const legendFull = ptToPx(this.formattingSettings?.legendCard?.fontSize?.value ?? TEXT_DEFAULTS.legend);
+        const legendSize = Math.max(Math.min(8, legendFull), Math.round(legendFull * Math.min(1, this.fitScale, this.sizeScale()) * 10) / 10);
         const legendColor = isHighContrast ? this.host.colorPalette.foreground.value
             : (this.formattingSettings?.legendCard?.textColor?.value?.value || "#333333");
         const legendBg = panelBg;
@@ -1645,7 +1725,7 @@ export class Visual implements IVisual {
             legendEl = this.htmlEl("div", {
                 class: "flow-legend", role: "list", "aria-label": this.t("Obj_legendSettings", "Legend"),
                 style: `position:absolute;${lado}z-index:2;background:${legendBg};max-width:calc(100% - 8px);`
-                     + `font:${legendSize}px 'Segoe UI',sans-serif;padding:4px 6px;color:${legendColor};`
+                     + `font:${legendSize}px ${FONT_STACK};padding:4px 6px;color:${legendColor};`
                      + "display:flex;flex-wrap:wrap;row-gap:2px;box-sizing:border-box;"
             });
             usedLevels.forEach(li => {
@@ -1665,7 +1745,7 @@ export class Visual implements IVisual {
 
         // Cabeceras de nivel: el nombre de cada campo encima (o a la izquierda) de su columna de nodos.
         const showHeaders = this.formattingSettings?.layoutCard?.showLevelHeaders?.value ?? false;
-        const headerSize = this.formattingSettings?.layoutCard?.headerSize?.value ?? 11;
+        const headerSize = ptToPx(this.formattingSettings?.layoutCard?.headerSize?.value ?? TEXT_DEFAULTS.axisTitle);
         const headerColor = isHighContrast ? this.host.colorPalette.foreground.value
             : (this.formattingSettings?.layoutCard?.headerColor?.value?.value || "#4C566A");
         const headerEls: SVGElement[] = [];
@@ -1693,7 +1773,7 @@ export class Visual implements IVisual {
                 style: `display:${this.variantsPanelOpen ? "block" : "none"};position:absolute;top:${Math.round(this.toolbarSize() * 2.5) + 4}px;`
                      + "left:0;z-index:3;background:rgba(255,255,255,0.97);border:1px solid #ccc;"
                      + "border-radius:3px;padding:8px;width:460px;max-height:420px;overflow-y:auto;"
-                     + "font-family:'Segoe UI',sans-serif;"
+                     + `font-family:${FONT_STACK};`
             });
             variantsPanelEl.appendChild(this.htmlEl("div", {
                 style: "font-size:11px;font-weight:600;color:#333;margin-bottom:4px;"
@@ -1730,8 +1810,8 @@ export class Visual implements IVisual {
             });
         }
 
-        const swimlaneLabelSize = this.formattingSettings?.swimlaneCard?.labelSize?.value ?? 11;
-        const swimlaneFontFamily = this.formattingSettings?.swimlaneCard?.fontFamily?.value?.value?.toString() ?? "'Segoe UI',sans-serif";
+        const swimlaneLabelSize = ptToPx(this.formattingSettings?.swimlaneCard?.labelSize?.value ?? TEXT_DEFAULTS.smTitle);
+        const swimlaneFontFamily = fontStack(this.fontValue(this.formattingSettings?.swimlaneCard?.fontFamily?.value));
         const swimlaneTextColor = this.formattingSettings?.swimlaneCard?.textColor?.value?.value || "#666666";
         const swimlaneBandOpacity = (this.formattingSettings?.swimlaneCard?.bandOpacity?.value ?? 6) / 100;
         const swimlaneBandColors = [
@@ -1767,8 +1847,8 @@ export class Visual implements IVisual {
             }
         });
 
-        const MINIMAP_MAX_W = 160;
-        const MINIMAP_MAX_H = 100;
+        const MINIMAP_MAX_W = Math.round(160 * this.sizeScale());
+        const MINIMAP_MAX_H = Math.round(100 * this.sizeScale());
         this.minimapScale = nodes.length ? Math.min(MINIMAP_MAX_W / maxX, MINIMAP_MAX_H / maxY) : 1;
         const minimapW = Math.max(1, maxX * this.minimapScale);
         const minimapH = Math.max(1, maxY * this.minimapScale);
@@ -1816,7 +1896,7 @@ export class Visual implements IVisual {
                  + `background:${panelBg};width:max-content;`
         });
         const ts = this.toolbarSize();
-        const ESTILO_BOTON = `font:${ts}px 'Segoe UI',sans-serif;padding:2px 8px;border:1px solid #ccc;`
+        const ESTILO_BOTON = `font:${ts}px ${FONT_STACK};padding:2px 8px;border:1px solid #ccc;`
                            + "border-radius:3px;cursor:pointer;";
         // Visual estrecho: solo Ajustar, para no tapar el diagrama.
         const estrecho = this.width < 320;
@@ -1824,7 +1904,7 @@ export class Visual implements IVisual {
             barra.appendChild(this.htmlEl("input", {
                 type: "text", class: "flow-search", placeholder: this.t("UI_Search", "Search node..."),
                 "aria-label": this.t("UI_SearchAria", "Search node by name"),
-                style: `font:${ts}px 'Segoe UI',sans-serif;padding:2px 6px;border:1px solid #ccc;border-radius:3px;width:${ts * 9}px;`
+                style: `font:${ts}px ${FONT_STACK};padding:2px 6px;border:1px solid #ccc;border-radius:3px;width:${ts * 9}px;`
             }));
         }
         // Botones de zoom (−, +, Ajustar): ocultables, porque el diagrama ya se ajusta solo al cargar.
@@ -1832,12 +1912,12 @@ export class Visual implements IVisual {
         if (!estrecho && zoomBotones) {
             barra.appendChild(this.htmlEl("button", {
                 type: "button", class: "flow-zoom-out", title: this.t("UI_ZoomOut", "Zoom out"), "aria-label": this.t("UI_ZoomOut", "Zoom out"),
-                style: `font:${ts + 2}px 'Segoe UI',sans-serif;width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
+                style: `font:${ts + 2}px ${FONT_STACK};width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
                      + "border-radius:3px;background:#fff;cursor:pointer;"
             }, "−"));
             barra.appendChild(this.htmlEl("button", {
                 type: "button", class: "flow-zoom-in", title: this.t("UI_ZoomIn", "Zoom in"), "aria-label": this.t("UI_ZoomIn", "Zoom in"),
-                style: `font:${ts + 2}px 'Segoe UI',sans-serif;width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
+                style: `font:${ts + 2}px ${FONT_STACK};width:${Math.round(ts * 2)}px;padding:0;border:1px solid #ccc;`
                      + "border-radius:3px;background:#fff;cursor:pointer;"
             }, "+"));
         }
@@ -1916,6 +1996,7 @@ export class Visual implements IVisual {
         this.applySelectionDimming();
         // render() también se llama al plegar una rama: la marca y los consejos se reponen aquí.
         this.updateWatermark();
+        this.renderFormatPanel();
         this.renderGuide();
     }
 
@@ -2326,10 +2407,20 @@ export class Visual implements IVisual {
         const visible = (lg?.show?.value ?? true) && this.height >= 140
             && (this.formattingSettings?.dataPointCard?.colorByLevel?.value ?? true)
             && String(lg?.position?.value?.value ?? "bottomLeft") !== "topRight";
-        return visible ? Math.round((lg?.fontSize?.value ?? 11) * 1.5 + 10) : 0;
+        const px = Math.max(8, ptToPx(lg?.fontSize?.value ?? TEXT_DEFAULTS.legend) * this.sizeScale());
+        return visible ? Math.round(px * 1.5 + 10) : 0;
     }
     private toolbarH(): number { return this.toolbarShown() ? Math.round(this.toolbarSize() * 2.5) : 0; }
-    private toolbarSize(): number { return Math.max(8, Math.min(20, this.formattingSettings?.layoutCard?.toolbarSize?.value ?? 12)); }
+    private toolbarSize(): number {
+        const base = Math.max(8, Math.min(20, this.formattingSettings?.layoutCard?.toolbarSize?.value ?? 12));
+        return Math.max(8, Math.round(base * this.sizeScale()));
+    }
+
+    /** La barra, el minimapa y la leyenda encogen con el visual (1 a partir de 800 × 450; nunca por debajo de 0,6). */
+    private sizeScale(): number {
+        if (!this.width || !this.height) return 1;
+        return Math.max(0.6, Math.min(1, this.width / 800, this.height / 450));
+    }
 
     // ── Reglas de color (Pro) ────────────────────────────────────────────────
 
@@ -2370,10 +2461,35 @@ export class Visual implements IVisual {
      * Abajo, solo editando, con datos y si cabe: qué pozos hay, plantillas y las dos opciones que más cambian el
      * diagrama, en un clic. persistProperties solo desde un clic. ✕ los cierra (style.guide = false).
      */
+    /**
+     * Copiar y pegar formato (1.3, pieza común src/comun/plantilla.ts). Viaja el aspecto; se quedan el formato de número
+     * (prefijo, sufijo, unidades) y las reglas de color, que dependen de los datos de cada informe.
+     */
+    private static readonly FORMATO_FUERA = ["style.guide", "style.copyFormat", "valueFormatSettings", "rules"];
+
+    private renderFormatPanel(): void {
+        const pedido = this.editing && !this.formatMode && this.canInteract && !!this.formattingSettings?.styleCard?.copyFormat?.value;
+        if (!pedido) {
+            if (this.panelFormato?.el.parentNode) this.panelFormato.el.parentNode.removeChild(this.panelFormato.el);
+            this.panelFormato = null;   // al cerrarlo se olvida lo pegado
+            return;
+        }
+        const spec = () => especificarFormato((this.formattingSettings as unknown as { cards: unknown[] }).cards, Visual.FORMATO_FUERA);
+        const objetos = () => this.lastObjects as unknown as Record<string, Record<string, unknown>>;
+        this.panelFormato = this.panelFormato || crearPanelFormato({
+            visual: "flow-chart", nombre: "Flow Chart", locale: String(this.host?.locale || "en-US"), spec, objetos,
+            aplicar: nuevo => this.host.persistProperties(cambiosFormato(nuevo, objetos(), spec(), { style: { copyFormat: false } }) as unknown as powerbi.VisualObjectInstancesToPersist),
+            cerrar: () => this.host.persistProperties({ merge: [{ objectName: "style", selector: null, properties: { copyFormat: false } }] })
+        });
+        const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
+        this.panelFormato.colores(pal?.isHighContrast ? { fondo: pal.background?.value || "#000", texto: pal.foreground?.value || "#FFF", borde: pal.foregroundSelected?.value || pal.foreground?.value || "#FFF" } : null);
+        if (this.panelFormato.el.parentNode !== this.target) this.target.appendChild(this.panelFormato.el);
+    }
+
     private renderGuide(): void {
         this.target.querySelectorAll(".fc-guide").forEach(n => n.remove());
         const fs = this.formattingSettings;
-        if (!this.editing || this.formatMode || !this.canInteract || !(fs?.styleCard?.guide?.value ?? true)
+        if (!this.editing || this.formatMode || !this.canInteract || this.panelFormato || !(fs?.styleCard?.guide?.value ?? true)
             || this.width < 380 || this.height < 240 || !this.svgRoot) return;
         const pal = this.host.colorPalette as unknown as { isHighContrast?: boolean; foreground?: { value: string }; background?: { value: string }; foregroundSelected?: { value: string } };
         const hc = !!pal?.isHighContrast;
@@ -2423,10 +2539,11 @@ export class Visual implements IVisual {
         marca(p.target, this.t("UI_TargetShort", "Target (Pro)"));
         marca(p.images, this.t("Role_levelImages", "Level images (Pro)"));
         const f1 = fila(this.t("UI_GuideStyle", "Try a style:"));
-        const tplActual = String(fs?.styleCard?.template?.value?.value ?? "default");
-        ([["default", "Enum_style_template_Default", "Default"], ["clean", "Enum_style_template_Clean", "Clean"],
-          ["outline", "Enum_style_template_Outline", "Outline"], ["contrast", "Enum_style_template_Contrast", "Contrast"],
-          ["compact", "Enum_style_template_Compact", "Compact"], ["minimal", "Enum_style_template_Minimal", "Minimal"]] as [string, string, string][])
+        const tplActual = String(fs?.styleCard?.template?.value?.value ?? "report");
+        // Los gratis y tres de la colección (Pro: vista previa con marca de agua). El resto, en el panel.
+        ([["report", "Enum_style_template_Report", "Report theme"], ["default", "Enum_style_template_Default", "Classic"],
+          ["boardroom", "Enum_style_template_Boardroom", "Boardroom (Pro)"], ["ledger", "Enum_style_template_Ledger", "Ledger (Pro)"],
+          ["aurora", "Enum_style_template_Aurora", "Aurora (Pro)"]] as [string, string, string][])
             .forEach(([v, k, d]) => boton(f1, this.t(k, d), tplActual === v, () => guardar("style", { template: v })));
         const f2 = fila(this.t("UI_GuideShow", "Show:"));
         const etiquetas = !!fs?.linkCard?.showLabels?.value;
@@ -2490,7 +2607,7 @@ export class Visual implements IVisual {
             ".fc-landing-s .cl-icon{width:26px;height:26px;border-radius:6px}",
             ".fc-landing-s .cl-title{font-size:14px}",
             // Consejos de configuración
-            ".fc-guide{position:absolute;left:8px;right:8px;bottom:8px;z-index:40;display:flex;flex-direction:column;gap:4px;padding:6px 30px 6px 8px;border:1px solid #2B6CB0;border-radius:8px;background:#FFFFFF;color:#252423;box-shadow:0 4px 14px rgba(0,0,0,.16);font:11.5px 'Segoe UI',sans-serif;cursor:default}",
+            ".fc-guide{position:absolute;left:8px;right:8px;bottom:8px;z-index:40;display:flex;flex-direction:column;gap:4px;padding:6px 30px 6px 8px;border:1px solid #2B6CB0;border-radius:8px;background:#FFFFFF;color:#252423;box-shadow:0 4px 14px rgba(0,0,0,.16);font:11.5px 'Segoe UI',wf_segoe-ui_normal,helvetica,arial,sans-serif;cursor:default}",
             ".fc-guide .fc-g-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}",
             ".fc-guide .fc-g-lbl{font-weight:600;margin-right:2px}",
             ".fc-guide .fc-g-field{color:#605E5C;margin-right:6px}",

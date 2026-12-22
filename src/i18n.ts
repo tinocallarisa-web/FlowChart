@@ -20,7 +20,14 @@ export const I18N: Record<string, I18nCard> = {
             "template": {
                 "k": "Prop_style_template",
                 "e": {
+                    "report": "Enum_style_template_Report",
                     "default": "Enum_style_template_Default",
+                    "boardroom": "Enum_style_template_Boardroom",
+                    "ledger": "Enum_style_template_Ledger",
+                    "editorial": "Enum_style_template_Editorial",
+                    "signal": "Enum_style_template_Signal",
+                    "aurora": "Enum_style_template_Aurora",
+                    "terrace": "Enum_style_template_Terrace",
                     "clean": "Enum_style_template_Clean",
                     "outline": "Enum_style_template_Outline",
                     "contrast": "Enum_style_template_Contrast",
@@ -30,6 +37,10 @@ export const I18N: Record<string, I18nCard> = {
             },
             "guide": {
                 "k": "Prop_style_guide",
+                "e": {}
+            },
+            "copyFormat": {
+                "k": "Prop_style_copyFormat",
                 "e": {}
             }
         }
@@ -119,13 +130,7 @@ export const I18N: Record<string, I18nCard> = {
             },
             "fontFamily": {
                 "k": "Prop_nodeSettings_fontFamily",
-                "e": {
-                    "'Segoe UI',sans-serif": "Enum_nodeSettings_fontFamily_SegoeUIsansserif",
-                    "Arial,sans-serif": "Enum_nodeSettings_fontFamily_Arialsansserif",
-                    "Calibri,sans-serif": "Enum_nodeSettings_fontFamily_Calibrisansserif",
-                    "Georgia,serif": "Enum_nodeSettings_fontFamily_Georgiaserif",
-                    "Consolas,monospace": "Enum_nodeSettings_fontFamily_Consolasmonospace"
-                }
+                "e": {}
             },
             "fontSize": {
                 "k": "Prop_nodeSettings_fontSize",
@@ -145,13 +150,7 @@ export const I18N: Record<string, I18nCard> = {
             },
             "badgeFontFamily": {
                 "k": "Prop_nodeSettings_badgeFontFamily",
-                "e": {
-                    "'Segoe UI',sans-serif": "Enum_nodeSettings_badgeFontFamily_SegoeUIsansserif",
-                    "Arial,sans-serif": "Enum_nodeSettings_badgeFontFamily_Arialsansserif",
-                    "Calibri,sans-serif": "Enum_nodeSettings_badgeFontFamily_Calibrisansserif",
-                    "Georgia,serif": "Enum_nodeSettings_badgeFontFamily_Georgiaserif",
-                    "Consolas,monospace": "Enum_nodeSettings_badgeFontFamily_Consolasmonospace"
-                }
+                "e": {}
             },
             "badgeFontSize": {
                 "k": "Prop_nodeSettings_badgeFontSize",
@@ -398,13 +397,7 @@ export const I18N: Record<string, I18nCard> = {
             },
             "fontFamily": {
                 "k": "Prop_swimlaneSettings_fontFamily",
-                "e": {
-                    "'Segoe UI',sans-serif": "Enum_swimlaneSettings_fontFamily_SegoeUIsansserif",
-                    "Arial,sans-serif": "Enum_swimlaneSettings_fontFamily_Arialsansserif",
-                    "Calibri,sans-serif": "Enum_swimlaneSettings_fontFamily_Calibrisansserif",
-                    "Georgia,serif": "Enum_swimlaneSettings_fontFamily_Georgiaserif",
-                    "Consolas,monospace": "Enum_swimlaneSettings_fontFamily_Consolasmonospace"
-                }
+                "e": {}
             },
             "textColor": {
                 "k": "Prop_swimlaneSettings_textColor",
