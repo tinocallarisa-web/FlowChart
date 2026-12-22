@@ -959,6 +959,26 @@ export class Visual implements IVisual {
             return nodeMap.get(key);
         };
 
+        // Campos de tooltip (Pro): una medida numérica se suma sobre todas las filas del nodo o del enlace, igual que
+        // Value, y se escribe con el formato de su columna y la cultura del informe; un texto toma el primero que aparece.
+        type Acum = (number | string | null)[];
+        const extraNodo = new Map<FlowNode, Acum>(), extraEnlace = new Map<FlowLink, Acum>();
+        const acumular = <K>(m: Map<K, Acum>, k: K, row: DataViewTableRow) => {
+            if (!tooltipIdxs.length) return;
+            const acc = m.get(k) ?? tooltipIdxs.map(() => null as number | string | null);
+            tooltipIdxs.forEach((idx, j) => {
+                const v = row[idx];
+                if (typeof v === "number" && isFinite(v)) acc[j] = (typeof acc[j] === "number" ? acc[j] as number : 0) + v;
+                else if (acc[j] === null && v !== null && v !== undefined && String(v) !== "") acc[j] = String(v);
+            });
+            m.set(k, acc);
+        };
+        const formateadores = tooltipIdxs.map(idx => valueFormatter.create({ format: columns[idx].format, cultureSelector: this.host.locale }));
+        const aTooltip = (acc: Acum): TooltipItem[] => tooltipIdxs.map((idx, j) => ({
+            displayName: columns[idx].displayName,
+            value: typeof acc[j] === "number" ? formateadores[j].format(acc[j]) : String(acc[j] ?? "")
+        }));
+
         (table.rows || []).forEach((row: DataViewTableRow, rowIndex: number) => {
             const value = valueIdx >= 0 ? Number(row[valueIdx]) || 0 : 1;
 
@@ -990,12 +1010,7 @@ export class Visual implements IVisual {
                     if (!swimlaneSeen.has(node.key)) swimlaneSeen.set(node.key, new Set());
                     swimlaneSeen.get(node.key).add(swimlane);
                 }
-                if (flowNode.extraTooltips.length === 0 && tooltipIdxs.length) {
-                    flowNode.extraTooltips = tooltipIdxs.map(idx => ({
-                        displayName: columns[idx].displayName,
-                        value: String(row[idx] ?? "")
-                    }));
-                }
+                acumular(extraNodo, flowNode, row);
             });
 
             for (let i = 0; i < chain.length - 1; i++) {
@@ -1031,16 +1046,7 @@ export class Visual implements IVisual {
                 if (hasTargetVal) link.targetValue += targetVal;
                 link.selectionIds.push(this.host.createSelectionIdBuilder().withTable(table, rowIndex).createSelectionId());
 
-                if (i === chain.length - 2) {
-                    const extra: TooltipItem[] = [];
-                    tooltipIdxs.forEach(idx => {
-                        extra.push({
-                            displayName: columns[idx].displayName,
-                            value: String(row[idx] ?? "")
-                        });
-                    });
-                    link.extra = extra;
-                }
+                acumular(extraEnlace, link, row);
             }
 
             const pathKey = chain.map(c => c.label).join(" > ");
@@ -1053,6 +1059,8 @@ export class Visual implements IVisual {
             variant.value += value;
             variant.count += 1;
         });
+        extraNodo.forEach((acc, n) => { n.extraTooltips = aTooltip(acc); });
+        extraEnlace.forEach((acc, l) => { l.extra = aTooltip(acc); });
 
         // Vista previa Pro (editando, sin licencia): las capas Pro solo en los nodos de más valor, dos carriles y tres
         // variantes. Se ve cómo funciona con los datos propios, pero no sirve de trabajo terminado. Con licencia, todo.

@@ -16,8 +16,8 @@ WHAT CHANGED IN 1.3.0.0
 3. 44 languages: capabilities keys + stringResources; own texts in the bundle.
 4. Accessibility card: forced high contrast, focus ring, minimum text size. Text in pt
    (FontPicker); the diagram fits small visuals down to 40%.
-5. Native tooltip switch (tooltipService.enabled()) respected.
-6. Fix: node text was invisible in high contrast.
+5. Native tooltip switch respected (tooltipService.enabled()).
+6. Fix: node text invisible in high contrast.
 
 FREE VS PRO
 Free: the complete diagram, templates, labels, headers, backgrounds, copy format. Pro: collapse/expand, node search,
@@ -28,7 +28,7 @@ IVisualLicenseManager only. spIdentifier equal to or ending in ".flow-chart-tcvi
 Active and Warning accepted. Requested once, deferred, never in the render path.
 
 PRIVACY
-No network calls, telemetry, cookies or storage; privileges: []. Images only as
+Only network call: the licence check. No telemetry, cookies or storage; privileges: []. Images only as
 data:image base64.
 
 TESTING
@@ -39,5 +39,5 @@ TESTING
 4. Format > Color rules > Rule 1 on: red on the largest nodes, under the watermark.
 5. Format mode: click a node or a link: on-object panes open; nothing is filtered.
 6. Click a node: the report filters; Ctrl+click adds; empty space clears.
-7. Style template > Aurora (Pro): drawn under the watermark; reading view: Report theme.
-8. Style template > Copy or paste format: copy, paste into a 2nd Flow Chart, Apply.
+7. Style Aurora (Pro): under the watermark; reading view: Report theme.
+8. Copy or paste format: copy, paste into a 2nd Flow Chart, Apply.

@@ -258,7 +258,7 @@ Hebrew included.</p>
 <div class="card">
   <h3>3. Read the diagram</h3>
   <p>Nodes are the states, links are the transitions between them, and link thickness is proportional to
-  <strong>Value</strong>. The dominant path &mdash; the heaviest chain through the diagram &mdash; is emphasised
+  <strong>Value</strong>. The dominant path &mdash; the heaviest outgoing link of every node &mdash; is emphasised
   by default. A transition that goes backwards in the process is detected as a cycle and drawn as a
   discontinuous loop instead of being forced into the layer order.</p>
 </div>
@@ -401,7 +401,7 @@ back to the starting point.</p>
     <tr><td>Link color</td><td>#B7C0D8</td><td></td></tr>
     <tr><td>Base link width</td><td>2</td><td>Thickness before the value weighting is applied.</td></tr>
     <tr><td>Curvature</td><td>0.5</td><td>0 gives straight connectors.</td></tr>
-    <tr><td>Highlight dominant path</td><td>On</td><td>Emphasises the heaviest chain through the diagram.</td></tr>
+    <tr><td>Highlight dominant path</td><td>On</td><td>Emphasises the heaviest outgoing link of every node.</td></tr>
     <tr><td>Dominant path thickness &times;</td><td>1.3</td><td>Multiplier applied to that path.</td></tr>
     <tr><td>Highlight top end-to-end variant</td><td>Off</td><td>Traces the single most frequent complete route instead.</td></tr>
     <tr><td>Top variant color</td><td>#F5A623</td><td>Colour used for that route.</td></tr>
@@ -426,7 +426,7 @@ back to the starting point.</p>
   <thead><tr><th>Setting</th><th>Default</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>Show swimlane bands</td><td>On</td><td>Only has an effect when the Swimlane field well is filled.</td></tr>
-    <tr><td>Label size</td><td>11</td><td></td></tr>
+    <tr><td>Label size</td><td>10</td><td></td></tr>
     <tr><td>Label font</td><td>Segoe UI</td><td>Any font of the Power BI font picker.</td></tr>
     <tr><td>Label color</td><td>#666666</td><td></td></tr>
     <tr><td>Band 1&ndash;4 colors</td><td>#2B6CB0, #3E9C5B, #D9A441, #8E5FC4</td><td>Cycled across the lanes.</td></tr>
@@ -470,7 +470,8 @@ back to the starting point.</p>
   and variance with a Target measure); link tooltips show source, destination, value and share of the total. Anything
   in <strong>Tooltip fields</strong> (Pro) is added.
   Report page tooltips are supported too, including on links: point the visual at a tooltip page and it will be
-  used instead of the default card.</p>
+  used instead of the default card.
+  Turn tooltips off with <em>Format &rarr; General &rarr; Tooltips</em>, or with &#9432; in the toolbar.</p>
 </div>
 
 <div class="card">
@@ -539,7 +540,7 @@ What Pro adds is the layer on top: the tools that only start to matter once a di
 glance, and the wells that turn it into an analysis.</p>
 <p>While you edit a report without a licence, a Pro feature you turn on is drawn <strong>working</strong> on the five
 largest nodes, two swimlanes and three variants, under a &ldquo;Pro preview&rdquo; watermark naming it, so you can see
-on your own data what you would be buying. A collection style is drawn in full under the same watermark. Reading view draws
+on your own data what you would be buying. A collection style is drawn in full under the same watermark. With more than nine rows the scale tools (search, collapse, Variants) also appear in preview while you edit, even if you have not turned anything on. Reading view draws
 the free result (with Report theme) and no watermark, so a published report never uses a feature you have not paid for.</p>
 <p>Pro is licensed through Microsoft AppSource. The licence is checked with the official Power BI licensing API,
 asynchronously and off the rendering path, and falls back to Free if the check cannot be completed. No external
@@ -642,7 +643,7 @@ server is involved. See the <a href="terms.html">Terms of Use</a> for what each 
 <details>
   <summary>Does the visual send my data anywhere?</summary>
   <div class="faq-body">
-    <p>No. There are no network calls, no telemetry and no browser storage. Everything is computed from the
+    <p>No. The only network call is Power BI&rsquo;s licence check to Microsoft; there is no telemetry and no browser storage. Everything is computed from the
     Power BI data view inside the report. The links on the start screen open only when you click them. The <a href="privacy.html">Privacy Policy</a> spells this out.</p>
   </div>
 </details>

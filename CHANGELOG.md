@@ -10,7 +10,7 @@ All notable changes to the Flow Chart Power BI custom visual are documented here
 - **Copy or paste format (free):** *Format → Style → Copy or paste format* opens a panel, while editing, with the formatting as text: copy it from one Flow Chart and paste it into another, in the same report or a different one. Colors, fonts, sizes and layout travel; color rules and the value format do not.
 - **44 languages** in the Format pane, the toolbar, tooltips, messages, the start screen and the setup tips (12 before), Arabic and Hebrew included.
 - **Accessibility card:** *High contrast* (Auto follows Windows; On forces black on white), the keyboard focus color and width, and a minimum text size.
-- **Font picker** with the fonts of Power BI for node labels, values and link labels.
+- **Font picker** with the fonts of Power BI for node labels, values and swimlane labels; link labels follow the node font.
 
 ### Changed
 - **Reports that never chose a style now open with Report theme** instead of the old blue default. Choose *Classic* to keep the previous look. Settings you changed yourself are never touched.
@@ -22,6 +22,7 @@ All notable changes to the Flow Chart Power BI custom visual are documented here
 - **The Pro preview watermark** is the common one of the TCViz series and names the Pro features in use.
 
 ### Fixed
+- **Tooltip fields (Pro):** a measure in *Tooltip fields* showed the value of one row, unformatted. It now shows the total of every row behind the node or link, in the measure's own format and the report's language.
 - **High contrast:** node labels were drawn in the background color and could not be seen; they now use the system foreground color.
 - **Tooltips:** the native switch *Format → General → Tooltips* now turns them off. Before, only the tooltip button of the toolbar did, so with the toolbar hidden they could not be turned off.
 

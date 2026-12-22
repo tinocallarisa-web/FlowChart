@@ -55,7 +55,6 @@ MAKE IT YOURS (FREE)
 • 44 languages, following Power BI
 • Link labels: the value, its share of the total, or both
 • Level headers with your field names, a background grid, a background colour and step numbers
-• Node images with a background and a round, rounded or square shape
 • Legend position, size and field names
 • Format on the canvas: click a node, a link or the legend to format it there
 • Numbers in your model's format, dynamic format strings included
@@ -70,11 +69,11 @@ NATIVE INTEGRATION
 
 PRO
 
-• Collapse and expand branches — the first thing you reach for past thirty nodes
+• Collapse and expand branches — the first thing you reach for in a large diagram
 • Node search, to find one step in a diagram you cannot read at a glance
 • The Variants panel: the most travelled end-to-end paths, ranked, and traceable on the diagram
 • Swimlanes: labelled bands by department, region or phase
-• Node images from a Base64 column already in your model
+• Node images from a Base64 column already in your model, with a background and a round, rounded or square shape
 • The KPI badge: add a Target measure and every node shows actual against target
 • Color rules: up to three rules that colour a node by its value, its share of the total or its variance against Target
 • Extra measures in the tooltip
@@ -88,7 +87,7 @@ While you edit a report without a licence, the Pro features you turn on are draw
 
 PRIVACY
 
-The visual makes no network requests of any kind: no analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must be Base64 in your model: web image links are rejected on purpose.
+No network requests of its own: the only call is Power BI's licence check to Microsoft. No analytics, no telemetry, no external scripts. Your data never leaves the report. Node images must be Base64 in your model: web image links are rejected on purpose.
 
 GETTING STARTED
 
@@ -96,7 +95,7 @@ GETTING STARTED
 2. Optionally add a measure to Value; without it each row counts 1.
 3. Pick a style template from the setup tips. Pro: add a Target for the KPI badge, or a field to Swimlane to band the diagram.
 
-Documentation and sample data: https://tinocallarisa-web.github.io/FlowChart/support.html
+Documentation: https://tinocallarisa-web.github.io/FlowChart/support.html
 Support: support@tcviz.com
 
 WHAT'S NEW IN 1.3.0.0

@@ -33,7 +33,7 @@ row counts 1). The visual is available in 44 languages.
 - **Make it yours** — 44 languages, setup tips, link labels, level headers,
   grid, backgrounds, legend and toolbar options, on-canvas formatting
 - **Native integration** — selection, cross-filtering, context menu, standard and report page
-  tooltips, keyboard navigation, high contrast and an Accessibility card (forced high contrast, focus
+  tooltips (the native Tooltips switch is respected), keyboard navigation, high contrast and an Accessibility card (forced high contrast, focus
   ring, minimum text size); text in points that shrinks with the visual
 
 ## Data roles

@@ -154,13 +154,15 @@ and isLicenseInfoAvailable are honoured, the free diagram renders and nothing as
 buy, because there is no way to know there whether they already did. No external servers, no user
 data sent. Any failure stays on Free; no code path invents Pro.
 
-FREE VS PRO (changed in 1.1.0.0; color rules added in 1.2.0.0)
+FREE VS PRO (changed in 1.1.0.0; color rules added in 1.2.0.0; collection styles in 1.3.0.0)
 Free: THE COMPLETE DIAGRAM — every node, every link, always, including in a published report
 (up to the rows Power BI sends the visual, 1,000 by default). Layout, legend, zoom, fit,
-tooltips, cross-filtering, keyboard, high contrast, 12 languages, style templates, setup tips,
+tooltips, cross-filtering, keyboard, high contrast, 44 languages, Report theme, Classic and five
+more templates, copy or paste format, the Accessibility card, setup tips,
 link labels, level headers, grid, backgrounds, legend and toolbar options, on-canvas formatting.
 Pro: the layer on top — collapse and expand branches, the node search, the Variants panel,
-swimlanes, node images, the KPI badge, extra tooltip fields and color rules.
+swimlanes, node images, the KPI badge, extra tooltip fields, color rules and the six collection
+styles.
 
 Until 1.0.4.0 the free tier drew 9 nodes of N. A diagram cut in half is not a smaller diagram: it
 shows a flow that does not exist and says nothing about it. Nothing that would misrepresent the
@@ -217,10 +219,10 @@ declared; general.formatString enables dynamic format strings; hostCapabilities.
 read for every interaction.
 
 DOCUMENTATION
-support.html documents all six field wells and every setting of the nine Format Pane cards, with an
+support.html documents all six field wells and every setting of the ten Format Pane cards, with an
 in-page search and a FAQ. changelog.html is generated from CHANGELOG.md by tools/build-changelog.mjs,
 which reads the current version from pbiviz.json and fails the build if the two disagree — added
 after this rejection so the published version can no longer drift from the manifest.
 
-LOCALIZATION: 12 languages (capabilities keys + stringResources; the visual's own texts in the
+LOCALIZATION: 44 languages (capabilities keys + stringResources; the visual's own texts in the
 bundle, src/strings.ts).

@@ -20,7 +20,7 @@ While you edit, **setup tips** at the bottom show which wells are filled and app
 ## Format Pane
 
 - **Free vs Pro**
-  - **Free: the complete diagram — every node, every link, always**, plus everything below except Color rules: layout, legend, zoom, fit, tooltips, 44 languages, Report theme and the classic templates, copy or paste format, the Accessibility card, link labels, level headers, grid, backgrounds, legend and toolbar options, on-canvas formatting. There is no node cap, and a published report is never trimmed.
+  - **Free: the complete diagram — every node, every link, always**, plus everything below except Color rules and the six collection styles: layout, legend, zoom, fit, tooltips, 44 languages, Report theme and the classic templates, copy or paste format, the Accessibility card, link labels, level headers, grid, backgrounds, legend and toolbar options, on-canvas formatting. There is no node cap, and a published report is never trimmed.
   - **Pro: the layer on top.** Collapse and expand branches, the node search, the Variants panel, swimlanes, node images, the KPI badge, extra tooltip fields, color rules and the six collection styles.
   - Editing without a licence, the Pro features you turn on are drawn **working** on the five largest nodes, two swimlanes and three variants, under a *Pro preview* watermark naming them, and Power BI shows its own Upgrade notice. Reading view draws the free result with no watermark, so a published report never uses a feature you have not paid for.
 - **Style template**: Report theme (default: the colours of the report theme), Classic (the look before 1.3), Clean, Outline, Contrast, Compact, Minimal, and six collection styles (Pro): Boardroom, Ledger, Editorial, Signal, Aurora, Terrace. They only fill settings you have not changed. Copy or paste format; setup tips on/off
@@ -40,7 +40,7 @@ While you edit, **setup tips** at the bottom show which wells are filled and app
 - A node can have more than one parent (e.g. two channels feeding the same downstream step) — the diagram handles this correctly, including collapse/expand.
 - Collapsing a node (Pro) hides its whole branch and recalculates values/targets/link widths for everything downstream, cutting only the contribution that passed through that branch.
 - Use the Variants panel (Pro, toolbar button) to see the 8 highest-value complete paths and trace one on the diagram.
-- Toggle tooltips off from the toolbar (ⓘ) if you're projecting the report and want a cleaner view.
+- Toggle tooltips off with *Format → General → Tooltips* or from the toolbar (ⓘ) if you're projecting the report and want a cleaner view.
 - The minimap appears once the diagram has more than 6 nodes and the visual is at least 360 × 240. It sits at the top right (bottom right if the legend is there) and can be hidden in *Layout → Minimap*.
 - Hide the toolbar for a clean dashboard: Ctrl + mouse wheel and + / − / 0 still zoom.
 - In format mode, click a node, a link, a link label, the legend or a level header to format it on the canvas.

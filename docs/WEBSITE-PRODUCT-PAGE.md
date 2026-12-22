@@ -24,7 +24,6 @@ Drop a flat table into the visual with one field per hierarchy level, and it bui
 - Text sizes in points that shrink with the visual
 - Link labels: value, % of total or both
 - Level headers, background grid, background colour, step numbers
-- Node images with a background and a shape
 - Legend position, size and field names; toolbar, zoom buttons and minimap can be hidden
 - Format on the canvas
 - Numbers in the model's format, dynamic format strings included
@@ -61,7 +60,7 @@ Drop a flat table into the visual with one field per hierarchy level, and it bui
 | Collapse & expand branches | — | **✓** |
 | Node search | — | **✓** |
 | Variants panel | — | **✓** |
-| Swimlanes, node images, KPI badges, extra tooltips | — | **✓** |
+| Swimlanes, node images (with background and shape), KPI badges, extra tooltips | — | **✓** |
 | Color rules | — | **✓** |
 | Six collection styles (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace) | — | **✓** |
 
@@ -70,7 +69,7 @@ Drop a flat table into the visual with one field per hierarchy level, and it bui
 - **Data roles**: Levels (grouping, multiple, two or more), Level images (measure, multiple, optional, Pro), Value (measure, optional), Target (measure, optional, Pro), Swimlane (grouping, optional, Pro), Tooltip fields (measure, multiple, optional, Pro)
 - **Rendering**: SVG built with createElementNS; no innerHTML
 - **Licensing**: Microsoft AppSource `IVisualLicenseManager`, resolved asynchronously off the render path
-- **Privacy**: no network calls, no telemetry, no browser storage — everything stays inside the Power BI session
+- **Privacy**: no network calls of its own (only the licence check to Microsoft), no telemetry, no browser storage — everything stays inside the Power BI session
 - **Compatibility**: Power BI Desktop and Power BI Service, API 5.11.1
 - **Support**: [support.html](../support.html) · [privacy.html](../privacy.html) · [terms.html](../terms.html)
 

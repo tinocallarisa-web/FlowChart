@@ -221,7 +221,7 @@
       <li><strong>Copy or paste format (free):</strong> <em>Format → Style → Copy or paste format</em> opens a panel, while editing, with the formatting as text: copy it from one Flow Chart and paste it into another, in the same report or a different one. Colors, fonts, sizes and layout travel; color rules and the value format do not.</li>
       <li><strong>44 languages</strong> in the Format pane, the toolbar, tooltips, messages, the start screen and the setup tips (12 before), Arabic and Hebrew included.</li>
       <li><strong>Accessibility card:</strong> <em>High contrast</em> (Auto follows Windows; On forces black on white), the keyboard focus color and width, and a minimum text size.</li>
-      <li><strong>Font picker</strong> with the fonts of Power BI for node labels, values and link labels.</li>
+      <li><strong>Font picker</strong> with the fonts of Power BI for node labels, values and swimlane labels; link labels follow the node font.</li>
     </ul>
 
     <h4><span class="tag tag-chg">Changed</span></h4>
@@ -237,6 +237,7 @@
 
     <h4><span class="tag tag-fix">Fixed</span></h4>
     <ul>
+      <li><strong>Tooltip fields (Pro):</strong> a measure in <em>Tooltip fields</em> showed the value of one row, unformatted. It now shows the total of every row behind the node or link, in the measure's own format and the report's language.</li>
       <li><strong>High contrast:</strong> node labels were drawn in the background color and could not be seen; they now use the system foreground color.</li>
       <li><strong>Tooltips:</strong> the native switch <em>Format → General → Tooltips</em> now turns them off. Before, only the tooltip button of the toolbar did, so with the toolbar hidden they could not be turned off.</li>
     </ul>
